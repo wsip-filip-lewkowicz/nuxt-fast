@@ -29,6 +29,18 @@ if (branch !== 'main') {
   process.exit(1)
 }
 
+const ignoredEnvExamples = readCommand('git', [
+  'check-ignore',
+  '.env.example',
+  '.env.local.example',
+  '.env.posthog.example',
+  '.env.sentry.example',
+], appDir, { allowFailure: true }).trim()
+if (ignoredEnvExamples) {
+  console.error(`Expected generated env examples to be tracked, but Git ignores:\n${ignoredEnvExamples}`)
+  process.exit(1)
+}
+
 run('pnpm', ['install', '--ignore-scripts'], appDir)
 copyFileSync(join(appDir, '.env.local.example'), join(appDir, '.env'))
 
@@ -78,17 +90,18 @@ function run(command, args, cwd, extraEnv = {}) {
   }
 }
 
-function readCommand(command, args, cwd, extraEnv = {}) {
+function readCommand(command, args, cwd, options = {}) {
+  const { allowFailure = false, env = {} } = options
   const result = spawnSync(command, args, {
     cwd,
     env: {
       ...process.env,
-      ...extraEnv,
+      ...env,
     },
     encoding: 'utf8',
   })
 
-  if (result.status !== 0) {
+  if (!allowFailure && result.status !== 0) {
     console.error(result.stderr.trim())
     process.exit(result.status ?? 1)
   }

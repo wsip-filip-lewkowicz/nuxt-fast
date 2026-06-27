@@ -188,7 +188,7 @@ describe('generateProject', () => {
       assert.match(readme, /\.env\.local\.example/)
       assert.match(readme, /stripe listen --forward-to localhost:3000\/api\/stripe\/webhook/)
       assert.match(readme, /Duplicate completed events/)
-      assert.match(gitignore, /!\.env\.local\.example/)
+      assert.match(gitignore, /!\.env\.\*\.example/)
       assert.match(envExample, /https:\/\/your-domain\.com/)
       assert.doesNotMatch(envExample, /BETTER_AUTH_URL="http:\/\/localhost:3000"/)
       assert.match(localEnvExample, /sk_test_local_dummy/)
