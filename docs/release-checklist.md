@@ -19,6 +19,10 @@ pnpm run create --name release-smoke --subscription --team --posthog --sentry --
 cd "$tmpdir/release-smoke"
 pnpm install --ignore-scripts
 pnpm exec nuxt prepare
+if node ./scripts/check-migrations.mjs; then
+  echo "Expected migration check to fail before pnpm db:generate"
+  exit 1
+fi
 pnpm lint
 pnpm typecheck
 pnpm test
