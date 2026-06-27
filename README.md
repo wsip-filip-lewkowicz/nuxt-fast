@@ -17,25 +17,26 @@ Generated apps include:
 Interactive mode:
 
 ```sh
-pnpm create
+pnpm run create
 ```
 
 Non-interactive mode:
 
 ```sh
-pnpm create "Client Portal" -- --team --one-time --yes
+pnpm run create "Client Portal" --team --one-time --yes
 ```
 
 Direct CLI examples:
 
 ```sh
 pnpm --filter create-nuxt-fast start "Client Portal" --team --subscription
-pnpm --filter create-nuxt-fast start --name launch-kit --one-time --solo --no-posthog --yes
+pnpm --filter create-nuxt-fast start --name launch-kit --one-time --solo --target-dir ./apps/launch-kit --no-posthog --yes
 ```
 
 ## CLI Options
 
 - `--name <name>` sets the app name. Positional names are also supported.
+- `--target-dir <path>` or `--dir <path>` sets the output directory. It defaults to the app slug.
 - `--subscription` or `--one-time` selects the Stripe payment model.
 - `--team`, `--solo`, or `--no-team` selects workspace mode.
 - `--posthog` or `--no-posthog` toggles product analytics.

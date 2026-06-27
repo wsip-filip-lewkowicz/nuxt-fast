@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "create": "pnpm --filter create-nuxt-fast start",
+    "scaffold": "pnpm --filter create-nuxt-fast start",
     "test": "pnpm --filter create-nuxt-fast test"
   }
 }

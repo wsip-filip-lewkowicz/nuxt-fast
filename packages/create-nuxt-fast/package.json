@@ -1,8 +1,16 @@
 {
   "name": "create-nuxt-fast",
   "version": "0.0.0",
+  "description": "Opinionated Nuxt starter generator for indie software products.",
   "type": "module",
   "private": true,
+  "keywords": [
+    "nuxt",
+    "starter",
+    "scaffold",
+    "saas",
+    "indie-hacker"
+  ],
   "bin": {
     "create-nuxt-fast": "./bin/create-nuxt-fast.js"
   },
