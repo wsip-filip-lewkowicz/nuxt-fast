@@ -108,6 +108,7 @@ describe('generateProject', () => {
       assert.match(authMiddleware, /navigateTo\('\/sign-in'\)/)
       assert.match(authRoute, /auth\.handler/)
       assert.match(checkoutRoute, /createWorkspaceCheckoutSession/)
+      assert.match(checkoutRoute, /requireWorkspaceMembership/)
       assert.match(checkoutRoute, /assertRateLimit/)
       assert.match(healthRoute, /ok: true/)
       assert.match(readyRoute, /select 1 as ok/)

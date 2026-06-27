@@ -1,3 +1,4 @@
+import { requireWorkspaceMembership } from '../../auth/guards'
 import { createWorkspaceCheckoutSession } from '../../billing/checkout'
 import { assertRateLimit } from '../../security/rate-limit'
 
@@ -16,6 +17,8 @@ export default defineEventHandler(async (event) => {
       statusMessage: 'organizationId is required',
     })
   }
+
+  await requireWorkspaceMembership(event, body.organizationId)
 
   const session = await createWorkspaceCheckoutSession({
     organizationId: body.organizationId,
