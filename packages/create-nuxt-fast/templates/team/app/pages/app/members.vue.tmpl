@@ -1,10 +1,119 @@
+<script setup lang="ts">
+import { authClient } from '../../lib/auth-client'
+
+definePageMeta({
+  middleware: 'auth',
+})
+
+interface WorkspaceSummary {
+  id: string
+  name: string
+  role: string
+}
+
+const inviteEmail = ref('')
+const inviteRole = ref<'admin' | 'member'>('member')
+const inviteError = ref('')
+const inviteMessage = ref('')
+const invitePending = ref(false)
+
+const { data: me } = await useFetch<{
+  activeWorkspace: WorkspaceSummary | null
+}>('/api/me')
+
+const activeWorkspace = computed(() => me.value?.activeWorkspace ?? null)
+
+async function inviteMember() {
+  if (!activeWorkspace.value) {
+    return
+  }
+
+  inviteError.value = ''
+  inviteMessage.value = ''
+  invitePending.value = true
+
+  try {
+    const result = await authClient.organization.inviteMember({
+      email: inviteEmail.value,
+      organizationId: activeWorkspace.value.id,
+      resend: true,
+      role: inviteRole.value,
+    })
+
+    if (result.error) {
+      inviteError.value = result.error.message || 'Invitation could not be sent.'
+      return
+    }
+
+    inviteMessage.value = `Invitation sent to ${inviteEmail.value}.`
+    inviteEmail.value = ''
+    inviteRole.value = 'member'
+  }
+  finally {
+    invitePending.value = false
+  }
+}
+</script>
+
 <template>
   <main class="mx-auto max-w-5xl px-6 py-10">
-    <h1 class="text-3xl font-semibold tracking-tight">
-      Members
-    </h1>
-    <p class="mt-3 text-slate-600">
-      Invite teammates and manage workspace roles from this screen.
-    </p>
+    <div class="border-b border-slate-200 pb-6">
+      <p class="text-sm font-medium text-emerald-700">
+        Team
+      </p>
+      <h1 class="mt-2 text-3xl font-semibold tracking-tight">
+        Members
+      </h1>
+      <p class="mt-3 max-w-2xl text-slate-600">
+        Invite teammates into {{ activeWorkspace?.name ?? 'your workspace' }}. Owners and admins can send invites; Better Auth enforces role permissions on the server.
+      </p>
+    </div>
+
+    <section v-if="!activeWorkspace" class="mt-8 rounded-lg border border-slate-200 bg-white p-5">
+      <h2 class="font-semibold">
+        Workspace unavailable
+      </h2>
+      <p class="mt-2 text-sm text-slate-500">
+        Refresh this page after your workspace is ready.
+      </p>
+    </section>
+
+    <form v-else class="mt-8 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="inviteMember">
+      <h2 class="font-semibold">
+        Invite teammate
+      </h2>
+      <p class="mt-1 text-sm text-slate-500">
+        Current role: {{ activeWorkspace.role }}
+      </p>
+
+      <div class="mt-5 grid gap-4 md:grid-cols-[1fr_160px]">
+        <label class="block text-sm font-medium">
+          Email
+          <UInput v-model="inviteEmail" class="mt-2" type="email" autocomplete="email" placeholder="teammate@example.com" />
+        </label>
+        <label class="block text-sm font-medium">
+          Role
+          <select v-model="inviteRole" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm">
+            <option value="member">
+              Member
+            </option>
+            <option value="admin">
+              Admin
+            </option>
+          </select>
+        </label>
+      </div>
+
+      <p v-if="inviteError" class="mt-4 text-sm text-red-600">
+        {{ inviteError }}
+      </p>
+      <p v-if="inviteMessage" class="mt-4 text-sm text-emerald-700">
+        {{ inviteMessage }}
+      </p>
+
+      <UButton class="mt-5" type="submit" :disabled="!inviteEmail" :loading="invitePending">
+        Send invitation
+      </UButton>
+    </form>
   </main>
 </template>

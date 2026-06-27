@@ -1,11 +1,21 @@
 <script setup lang="ts">
 import { signUp } from '../lib/auth-client'
 
+const route = useRoute()
 const name = ref('')
 const email = ref('')
 const password = ref('')
 const errorMessage = ref('')
 const pending = ref(false)
+const redirectPath = computed(() => {
+  const redirect = route.query.redirect
+
+  if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
+    return redirect
+  }
+
+  return '/app'
+})
 
 async function submit() {
   errorMessage.value = ''
@@ -23,7 +33,7 @@ async function submit() {
       return
     }
 
-    await navigateTo('/app')
+    await navigateTo(redirectPath.value)
   }
   finally {
     pending.value = false
@@ -61,7 +71,7 @@ async function submit() {
     </form>
     <p class="mt-6 text-sm text-slate-600">
       Already have an account?
-      <NuxtLink class="font-medium text-slate-950" to="/sign-in">
+      <NuxtLink class="font-medium text-slate-950" :to="{ path: '/sign-in', query: redirectPath === '/app' ? {} : { redirect: redirectPath } }">
         Sign in
       </NuxtLink>
     </p>

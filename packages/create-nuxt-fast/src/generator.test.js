@@ -36,6 +36,7 @@ describe('generateProject', () => {
       const projectDir = join(tempDir, 'client-portal')
       const packageJson = await readFile(join(projectDir, 'package.json'), 'utf8')
       const authConfig = await readFile(join(projectDir, 'server/auth/index.ts'), 'utf8')
+      const authClient = await readFile(join(projectDir, 'app/lib/auth-client.ts'), 'utf8')
       const authMiddleware = await readFile(join(projectDir, 'app/middleware/auth.ts'), 'utf8')
       const authRoute = await readFile(join(projectDir, 'server/api/auth/[...all].ts'), 'utf8')
       const checkoutRoute = await readFile(join(projectDir, 'server/api/billing/checkout.post.ts'), 'utf8')
@@ -52,6 +53,10 @@ describe('generateProject', () => {
       const stripeWebhook = await readFile(join(projectDir, 'server/api/stripe/webhook.post.ts'), 'utf8')
       const readme = await readFile(join(projectDir, 'README.md'), 'utf8')
       const membersPage = await readFile(join(projectDir, 'app/pages/app/members.vue'), 'utf8')
+      const acceptInvitationPage = await readFile(
+        join(projectDir, 'app/pages/accept-invitation/[id].vue'),
+        'utf8',
+      )
       const invitationEmail = await readFile(join(projectDir, 'server/email/workspace-invitations.ts'), 'utf8')
       const maizzleSource = await readFile(join(projectDir, 'emails/source/workspace-invitation.html'), 'utf8')
       const generatedEmail = await readFile(join(projectDir, 'server/emails/generated/workspace-invitation.ts'), 'utf8')
@@ -60,6 +65,7 @@ describe('generateProject', () => {
       assert.match(authConfig, /organization\(/)
       assert.match(authConfig, /createPersonalWorkspaceForUser/)
       assert.match(authConfig, /sendInvitationEmail/)
+      assert.match(authClient, /organizationClient/)
       assert.match(authMiddleware, /navigateTo\('\/sign-in'\)/)
       assert.match(authRoute, /auth\.handler/)
       assert.match(checkoutRoute, /createWorkspaceCheckoutSession/)
@@ -83,6 +89,9 @@ describe('generateProject', () => {
       assert.match(paymentModel, /mode: 'payment'/)
       assert.match(readme, /team workspaces/)
       assert.match(membersPage, /Invite teammates/)
+      assert.match(membersPage, /inviteMember/)
+      assert.match(acceptInvitationPage, /acceptInvitation/)
+      assert.match(acceptInvitationPage, /redirect/)
       assert.match(invitationEmail, /sendWorkspaceInvitationEmail/)
       assert.match(maizzleSource, /%%INVITE_URL%%/)
       assert.match(generatedEmail, /%%WORKSPACE_NAME%%/)
