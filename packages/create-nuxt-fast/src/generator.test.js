@@ -137,6 +137,7 @@ describe('generateProject', () => {
       assert.match(packageJson, /pnpm db:check && pnpm db:migrations:check && drizzle-kit migrate/)
       assert.match(packageJson, /"env:check"/)
       assert.match(packageJson, /"build:ci"/)
+      assert.match(packageJson, /\*\.{js,mjs,cjs,ts,vue,json,jsonc,md,yml,yaml}/)
       assert.match(packageJson, /"@sentry\/nuxt"/)
       assert.match(nuxtConfig, /@sentry\/nuxt\/module/)
       assert.match(nuxtConfig, /X-Frame-Options/)
