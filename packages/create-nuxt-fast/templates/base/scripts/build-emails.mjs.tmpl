@@ -1,0 +1,35 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { basename, dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { render } from '@maizzle/framework'
+
+const rootDir = dirname(fileURLToPath(new URL('../package.json', import.meta.url)))
+const sourceDir = join(rootDir, 'emails/source')
+const outputDir = join(rootDir, 'server/emails/generated')
+
+const templates = [
+  'workspace-invitation.html',
+]
+
+await mkdir(outputDir, { recursive: true })
+
+for (const template of templates) {
+  const source = await readFile(join(sourceDir, template), 'utf8')
+  const { html } = await render(source, {
+    css: {
+      inline: true,
+      purge: true,
+      shorthand: true,
+      tailwind: {
+        content: [{ raw: source, extension: 'html' }],
+      },
+    },
+    minify: true,
+  })
+
+  const moduleName = `${basename(template, '.html')}.ts`
+  await writeFile(
+    join(outputDir, moduleName),
+    `export default ${JSON.stringify(html)}\n`,
+  )
+}

@@ -1,0 +1,12 @@
+import { describe, expect, it } from 'vitest'
+import { fillTemplate } from './templates'
+
+describe('fillTemplate', () => {
+  it('replaces tokens and escapes HTML', () => {
+    const html = fillTemplate('Hello %%NAME%%', {
+      NAME: '<Ada>',
+    })
+
+    expect(html).toBe('Hello &lt;Ada&gt;')
+  })
+})

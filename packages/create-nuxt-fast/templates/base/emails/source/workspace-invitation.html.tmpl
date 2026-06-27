@@ -1,0 +1,91 @@
+---
+title: "You have been invited"
+---
+
+<!doctype html>
+<html>
+  <head>
+    <style>
+      body {
+        margin: 0;
+        background: #f1f5f9;
+        color: #020617;
+        font-family: Arial, sans-serif;
+      }
+
+      .wrapper {
+        margin: 0 auto;
+        max-width: 560px;
+        padding: 32px;
+      }
+
+      .card {
+        background: #ffffff;
+        border-radius: 8px;
+        padding: 32px;
+      }
+
+      .eyebrow {
+        color: #047857;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        margin: 0;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        font-size: 24px;
+        line-height: 32px;
+        margin: 16px 0 0;
+      }
+
+      p {
+        color: #475569;
+        font-size: 16px;
+        line-height: 24px;
+        margin: 16px 0 0;
+      }
+
+      .button {
+        background: #020617;
+        border-radius: 6px;
+        color: #ffffff;
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 700;
+        margin-top: 24px;
+        padding: 12px 20px;
+        text-decoration: none;
+      }
+
+      .footer {
+        color: #64748b;
+        font-size: 12px;
+        line-height: 20px;
+        margin-top: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrapper">
+      <div class="card">
+        <p class="eyebrow">
+          {{appName}}
+        </p>
+        <h1>
+          Join %%WORKSPACE_NAME%%
+        </h1>
+        <p>
+          %%INVITER_EMAIL%% invited you to collaborate in %%WORKSPACE_NAME%%.
+        </p>
+        <a href="%%INVITE_URL%%" class="button">
+          Accept invitation
+        </a>
+        <p class="footer">
+          If you were not expecting this invitation, you can ignore this email.
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

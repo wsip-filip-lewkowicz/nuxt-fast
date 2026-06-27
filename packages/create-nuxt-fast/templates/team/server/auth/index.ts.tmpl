@@ -1,0 +1,64 @@
+import { betterAuth } from 'better-auth'
+import { drizzleAdapter } from 'better-auth/adapters/drizzle'
+import { organization } from 'better-auth/plugins/organization'
+import { getServerEnv } from '../config/env'
+import { db } from '../db/client'
+import * as schema from '../db/schema'
+import { sendWorkspaceInvitationEmail } from '../email/workspace-invitations'
+import { accessControl, admin, member, owner } from './permissions'
+import { createPersonalWorkspaceForUser, getInitialWorkspaceId } from './workspace'
+
+const env = getServerEnv()
+
+export const auth = betterAuth({
+  appName: '{{appName}}',
+  baseURL: env.BETTER_AUTH_URL,
+  database: drizzleAdapter(db, {
+    provider: 'pg',
+    schema,
+  }),
+  databaseHooks: {
+    session: {
+      create: {
+        before: async session => ({
+          data: {
+            ...session,
+            activeOrganizationId: await getInitialWorkspaceId(session.userId),
+          },
+        }),
+      },
+    },
+    user: {
+      create: {
+        after: async (user) => {
+          await createPersonalWorkspaceForUser(user)
+        },
+      },
+    },
+  },
+  emailAndPassword: {
+    enabled: true,
+  },
+  plugins: [
+    organization({
+      ac: accessControl,
+      roles: {
+        admin,
+        member,
+        owner,
+      },
+      sendInvitationEmail: async (data) => {
+        await sendWorkspaceInvitationEmail({
+          email: data.email,
+          invitationId: data.id,
+          inviterEmail: data.inviter.user.email,
+          workspaceName: data.organization.name,
+        })
+      },
+    }),
+  ],
+  secret: env.BETTER_AUTH_SECRET,
+  trustedOrigins: [env.AUTH_TRUSTED_ORIGIN],
+})
+
+export type Auth = typeof auth

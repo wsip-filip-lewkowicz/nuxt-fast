@@ -1,0 +1,15 @@
+export function fillTemplate(template: string, values: Record<string, string>) {
+  return Object.entries(values).reduce(
+    (html, [key, value]) => html.replaceAll(`%%${key}%%`, escapeHtml(value)),
+    template,
+  )
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('\'', '&#39;')
+}

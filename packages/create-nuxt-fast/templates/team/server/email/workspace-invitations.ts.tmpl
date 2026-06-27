@@ -1,0 +1,27 @@
+import workspaceInvitationTemplate from '../emails/generated/workspace-invitation'
+import { getServerEnv } from '../config/env'
+import { sendEmail } from './resend'
+import { fillTemplate } from './templates'
+
+export interface SendWorkspaceInvitationEmailInput {
+  email: string
+  invitationId: string
+  inviterEmail: string
+  workspaceName: string
+}
+
+export async function sendWorkspaceInvitationEmail(input: SendWorkspaceInvitationEmailInput) {
+  const env = getServerEnv()
+  const inviteUrl = `${env.AUTH_TRUSTED_ORIGIN}/accept-invitation/${input.invitationId}`
+  const html = fillTemplate(workspaceInvitationTemplate, {
+    INVITE_URL: inviteUrl,
+    INVITER_EMAIL: input.inviterEmail,
+    WORKSPACE_NAME: input.workspaceName,
+  })
+
+  return sendEmail({
+    html,
+    subject: `Join ${input.workspaceName}`,
+    to: input.email,
+  })
+}
