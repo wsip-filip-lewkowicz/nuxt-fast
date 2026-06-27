@@ -258,6 +258,8 @@ describe('generateProject', () => {
       assert.match(migrationCheckScript, /No Drizzle migrations found/)
       assert.match(migrationCheckScript, /_journal\.json/)
       assert.match(ciEnvScript, /sk_test_ci_dummy/)
+      assert.match(ciWorkflow, /- prd/)
+      assert.doesNotMatch(ciWorkflow, /- main/)
       assert.match(ciWorkflow, /pnpm build:ci/)
       await assert.rejects(readFile(join(projectDir, '.env.posthog.example'), 'utf8'))
     }
