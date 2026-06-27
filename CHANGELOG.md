@@ -14,5 +14,5 @@ Initial public-ready starter generator baseline:
 - Resend and Maizzle transactional email template flow,
 - generated first-run documentation separating smoke-test env from real provider setup,
 - optional PostHog and Sentry overlays,
-- Vitest, Antfu ESLint, lint-staged, GitHub Actions, and generated smoke checks,
+- Vitest, Antfu ESLint, lint-staged, GitHub Actions, generated app smoke checks, and packed CLI smoke checks,
 - production auth/env safety guards for HTTPS origins, real secrets, and secure cookies.

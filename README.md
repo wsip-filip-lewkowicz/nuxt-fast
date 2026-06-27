@@ -66,6 +66,7 @@ Before publishing the CLI package, run:
 pnpm test
 pnpm npm:name-check
 pnpm pack:check
+pnpm smoke:packed
 pnpm smoke:generated
 ```
 

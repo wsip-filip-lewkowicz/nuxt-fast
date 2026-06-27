@@ -57,6 +57,7 @@ From the repository root:
 pnpm test
 pnpm npm:name-check
 pnpm pack:check
+pnpm smoke:packed
 pnpm smoke:generated
 ```
 

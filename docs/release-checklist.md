@@ -10,10 +10,13 @@ Run these from the repository root:
 pnpm test
 pnpm npm:name-check
 pnpm pack:check
+pnpm smoke:packed
 pnpm smoke:generated
 ```
 
 `pnpm smoke:generated` creates a full team subscription app with PostHog and Sentry overlays in a temporary directory, verifies expected safety failures, then runs install, Nuxt prepare, lint, typecheck, tests, and the CI build smoke.
+
+`pnpm smoke:packed` packs `create-nuxt-fast` into a local `.tgz`, runs it through `pnpm dlx`, and verifies that the published artifact can generate a selected app variant from the files included in the tarball.
 
 ## Owner Decisions
 
@@ -37,7 +40,8 @@ After npm ownership and the final package name are confirmed:
 
 1. Run the automated gates from this checklist.
 2. Inspect the tarball with `pnpm pack:check`.
-3. Publish with:
+3. Confirm the packed CLI smoke passed with `pnpm smoke:packed`.
+4. Publish with:
 
 ```sh
 cd packages/create-nuxt-fast
@@ -53,6 +57,6 @@ The package tarball should include only:
 - `bin/create-nuxt-fast.js`,
 - runtime files under `src`,
 - template files under `templates`,
-- package README and manifest.
+- package README, manifest, and license.
 
 Use `pnpm pack:check` to inspect the tarball before publishing.
