@@ -1,0 +1,3 @@
+# Define the core MVP boundary
+
+Nuxt Fast's core MVP will generate a Vercel-ready Nuxt app with Tailwind 4, Nuxt UI, Neon Postgres, Drizzle, Better Auth, workspace-backed accounts, selectable team mode, selectable Stripe payment model, Resend, Maizzle, optional PostHog, optional Sentry, a minimal marketing and pricing site, an authenticated dashboard, a small Project domain, typed env validation, a local quality gate, staged linting, GitHub Actions, and generated setup documentation. Queues, realtime, provider automation, admin panels, multiple database providers, Prisma, e2e tests, and multiple email providers are outside the core MVP.
