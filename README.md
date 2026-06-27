@@ -45,6 +45,8 @@ pnpm playground:dev
 
 The playground is written to `.playground`, copied from `.env.local.example`, and ignored by git. Re-run `pnpm playground:create` after template changes to regenerate it from the current scaffolder source.
 
+The playground commands use `--ignore-workspace` so pnpm installs and runs the generated app itself instead of the Nuxt Fast workspace. `playground:install` uses `--ignore-scripts` and then runs `nuxt prepare` explicitly, matching the repository smoke-test flow and avoiding pnpm's dependency build approval prompt during local playground setup.
+
 You can pass generator variant flags through the create script:
 
 ```sh
