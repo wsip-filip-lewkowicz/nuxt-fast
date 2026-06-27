@@ -4,7 +4,6 @@
   "description": "Opinionated Nuxt starter generator for indie software products.",
   "type": "module",
   "license": "MIT",
-  "private": true,
   "keywords": [
     "nuxt",
     "starter",
@@ -14,6 +13,9 @@
   ],
   "bin": {
     "create-nuxt-fast": "./bin/create-nuxt-fast.js"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "prepack": "node --test",

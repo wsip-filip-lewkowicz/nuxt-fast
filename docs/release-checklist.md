@@ -19,10 +19,11 @@ pnpm smoke:generated
 
 Do not publish until these decisions are explicit:
 
-- `private` is removed from `packages/create-nuxt-fast/package.json`,
-- public README examples are checked against the final package name.
+- the npm account used for release has publish rights for `create-nuxt-fast`.
 
 `create-nuxt-fast` is the candidate npm package name. `pnpm npm:name-check` must return that the name is available immediately before the first public publish; after a successful first publish, remove that check from the release gates.
+
+The public create command has been checked against the package name: `pnpm create nuxt-fast@latest` resolves to `create-nuxt-fast`.
 
 ## Versioning
 
@@ -34,14 +35,13 @@ The initial release channel is manual npm publishing from the package directory.
 
 After npm ownership and the final package name are confirmed:
 
-1. Remove `private` from `packages/create-nuxt-fast/package.json`.
-2. Run the automated gates from this checklist.
-3. Inspect the tarball with `pnpm pack:check`.
-4. Publish with:
+1. Run the automated gates from this checklist.
+2. Inspect the tarball with `pnpm pack:check`.
+3. Publish with:
 
 ```sh
 cd packages/create-nuxt-fast
-pnpm publish --access public
+pnpm publish
 ```
 
 Do not add release automation until the manual path has shipped at least one successful public version.

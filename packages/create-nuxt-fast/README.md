@@ -55,4 +55,4 @@ pnpm test
 pnpm pack:check
 ```
 
-The package stays private until npm ownership is confirmed. The initial release channel is manual npm publishing; see `docs/release-checklist.md`.
+The initial release channel is manual npm publishing after npm ownership is confirmed; see `docs/release-checklist.md`.
