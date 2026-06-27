@@ -43,7 +43,15 @@ pnpm playground:install
 pnpm playground:dev
 ```
 
-The playground is written to `.playground`, copied from `.env.local.example`, and ignored by git. Re-run `pnpm playground:create` after template changes to regenerate it from the current scaffolder source.
+`pnpm playground:create` is fast and non-interactive. It creates the default full-stack playground: team workspaces, subscriptions, PostHog, and Sentry.
+
+Use the interactive playground command when you want to choose the payment model, team mode, analytics, and error tracking:
+
+```sh
+pnpm playground:ask
+```
+
+The playground is written to `.playground`, copied from `.env.local.example`, and ignored by git. Re-run `pnpm playground:create` or `pnpm playground:ask` after template changes to regenerate it from the current scaffolder source.
 
 The playground commands use `--ignore-workspace` so pnpm installs and runs the generated app itself instead of the Nuxt Fast workspace. `playground:install` uses `--ignore-scripts` and then runs `nuxt prepare` explicitly, matching the repository smoke-test flow and avoiding pnpm's dependency build approval prompt during local playground setup.
 

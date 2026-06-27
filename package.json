@@ -8,6 +8,7 @@
     "create": "pnpm --filter create-nuxt-fast start",
     "npm:name-check": "node ./scripts/check-npm-name.mjs",
     "pack:check": "pnpm --dir packages/create-nuxt-fast pack --dry-run",
+    "playground:ask": "node ./scripts/create-playground.mjs --interactive",
     "playground:create": "node ./scripts/create-playground.mjs",
     "playground:dev": "pnpm --dir .playground --ignore-workspace dev",
     "playground:install": "pnpm --dir .playground --ignore-workspace install --ignore-scripts && pnpm --dir .playground --ignore-workspace exec nuxt prepare",
