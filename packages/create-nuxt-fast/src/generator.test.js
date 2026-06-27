@@ -61,6 +61,7 @@ describe('generateProject', () => {
       const maizzleSource = await readFile(join(projectDir, 'emails/source/workspace-invitation.html'), 'utf8')
       const generatedEmail = await readFile(join(projectDir, 'server/emails/generated/workspace-invitation.ts'), 'utf8')
       const sentryExample = await readFile(join(projectDir, '.env.sentry.example'), 'utf8')
+      const envCheckScript = await readFile(join(projectDir, 'scripts/check-env.mjs'), 'utf8')
 
       assert.match(authConfig, /organization\(/)
       assert.match(authConfig, /createPersonalWorkspaceForUser/)
@@ -83,12 +84,15 @@ describe('generateProject', () => {
       assert.match(drizzleConfig, /dialect: 'postgresql'/)
       assert.match(packageJson, /"name": "client-portal"/)
       assert.match(packageJson, /"db:generate"/)
+      assert.match(packageJson, /"db:check"/)
+      assert.match(packageJson, /"env:check"/)
       assert.match(packageJson, /"@sentry\/nuxt"/)
       assert.match(nuxtConfig, /@sentry\/nuxt\/module/)
       assert.match(paymentModel, /one-time/)
       assert.match(paymentModel, /mode: 'payment'/)
       assert.match(readme, /team workspaces/)
       assert.match(readme, /Vercel Deploy Checklist/)
+      assert.match(readme, /pnpm db:check/)
       assert.match(readme, /stripe listen --forward-to localhost:3000\/api\/stripe\/webhook/)
       assert.match(readme, /Team mode adds/)
       assert.match(readme, /Sentry/)
@@ -100,6 +104,7 @@ describe('generateProject', () => {
       assert.match(maizzleSource, /%%INVITE_URL%%/)
       assert.match(generatedEmail, /%%WORKSPACE_NAME%%/)
       assert.match(sentryExample, /SENTRY_DSN/)
+      assert.match(envCheckScript, /select 1 as ok/)
       await assert.rejects(readFile(join(projectDir, '.env.posthog.example'), 'utf8'))
     }
     finally {

@@ -49,6 +49,18 @@ Set at least these values in `.env`:
 - `RESEND_API_KEY`: Resend API key.
 - `EMAIL_FROM`: verified sender address.
 
+Check the environment shape before starting the app:
+
+```sh
+pnpm env:check
+```
+
+Check the Neon database connection:
+
+```sh
+pnpm db:check
+```
+
 Build generated email templates:
 
 ```sh
@@ -59,6 +71,7 @@ Create and apply database migrations:
 
 ```sh
 pnpm db:generate
+pnpm db:check
 pnpm db:migrate
 ```
 
@@ -71,6 +84,16 @@ pnpm dev
 ## Database And Auth
 
 Drizzle owns the database schema in `server/db/schema.ts`. Better Auth uses the Drizzle adapter with the organization plugin, so workspaces are implemented by Better Auth organizations.
+
+Useful database commands:
+
+```sh
+pnpm db:check
+pnpm db:generate
+pnpm db:migrate
+```
+
+`pnpm db:check` validates the required env vars and runs `select 1` against `DATABASE_URL`. Run it before migrations when switching Neon branches or changing Vercel env vars.
 
 If you add or remove Better Auth plugins:
 
