@@ -1,0 +1,31 @@
+import { stripe } from '../../billing/stripe'
+import { handleStripeEvent } from '../../billing/webhooks'
+import { getServerEnv } from '../../config/env'
+
+export default defineEventHandler(async (event) => {
+  const env = getServerEnv()
+  const signature = getHeader(event, 'stripe-signature')
+
+  if (!signature) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Missing Stripe signature',
+    })
+  }
+
+  const rawBody = await readRawBody(event)
+
+  if (!rawBody) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Missing Stripe webhook body',
+    })
+  }
+
+  const stripeEvent = stripe.webhooks.constructEvent(rawBody, signature, env.STRIPE_WEBHOOK_SECRET)
+  await handleStripeEvent(stripeEvent)
+
+  return {
+    received: true,
+  }
+})

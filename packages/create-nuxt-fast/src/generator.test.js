@@ -37,9 +37,11 @@ describe('generateProject', () => {
       const packageJson = await readFile(join(projectDir, 'package.json'), 'utf8')
       const authConfig = await readFile(join(projectDir, 'server/auth/index.ts'), 'utf8')
       const authRoute = await readFile(join(projectDir, 'server/api/auth/[...all].ts'), 'utf8')
+      const checkoutRoute = await readFile(join(projectDir, 'server/api/billing/checkout.post.ts'), 'utf8')
       const dbSchema = await readFile(join(projectDir, 'server/db/schema.ts'), 'utf8')
       const drizzleConfig = await readFile(join(projectDir, 'drizzle.config.ts'), 'utf8')
       const paymentModel = await readFile(join(projectDir, 'server/billing/payment-model.ts'), 'utf8')
+      const stripeWebhook = await readFile(join(projectDir, 'server/api/stripe/webhook.post.ts'), 'utf8')
       const readme = await readFile(join(projectDir, 'README.md'), 'utf8')
       const membersPage = await readFile(join(projectDir, 'app/pages/app/members.vue'), 'utf8')
       const sentryExample = await readFile(join(projectDir, '.env.sentry.example'), 'utf8')
@@ -47,16 +49,48 @@ describe('generateProject', () => {
       assert.match(authConfig, /organization\(/)
       assert.match(authConfig, /createPersonalWorkspaceForUser/)
       assert.match(authRoute, /auth\.handler/)
+      assert.match(checkoutRoute, /createWorkspaceCheckoutSession/)
+      assert.match(stripeWebhook, /constructEvent/)
       assert.match(dbSchema, /stripeCustomerId/)
+      assert.match(dbSchema, /export const entitlement/)
       assert.match(dbSchema, /export const project/)
       assert.match(drizzleConfig, /dialect: 'postgresql'/)
       assert.match(packageJson, /"name": "client-portal"/)
       assert.match(packageJson, /"db:generate"/)
       assert.match(paymentModel, /one-time/)
+      assert.match(paymentModel, /mode: 'payment'/)
       assert.match(readme, /team workspaces/)
       assert.match(membersPage, /Invite teammates/)
       assert.match(sentryExample, /SENTRY_DSN/)
       await assert.rejects(readFile(join(projectDir, '.env.posthog.example'), 'utf8'))
+    }
+    finally {
+      process.chdir(cwd)
+      await rm(tempDir, { force: true, recursive: true })
+    }
+  })
+
+  it('generates subscription checkout mode for subscription projects', async () => {
+    const cwd = process.cwd()
+    const tempDir = await mkdtemp(join(tmpdir(), 'nuxt-fast-'))
+
+    try {
+      process.chdir(tempDir)
+
+      await generateProject({
+        appName: 'Subscription App',
+        paymentModel: 'subscription',
+        installDependencies: false,
+        initializeGit: false,
+      })
+
+      const paymentModel = await readFile(
+        join(tempDir, 'subscription-app/server/billing/payment-model.ts'),
+        'utf8',
+      )
+
+      assert.match(paymentModel, /mode: 'subscription'/)
+      assert.match(paymentModel, /subscription_data/)
     }
     finally {
       process.chdir(cwd)

@@ -20,7 +20,7 @@ This app uses {{teamModeLabel}}. Billing and product data are owned by a workspa
 1. Copy `.env.example` to `.env`.
 2. Create a Neon database and set `DATABASE_URL`.
 3. Configure Better Auth and set `BETTER_AUTH_SECRET`.
-4. Configure Stripe for the selected `{{paymentModel}}` payment model.
+4. Configure Stripe for the selected `{{paymentModel}}` payment model and set `STRIPE_PRICE_ID`.
 5. Configure Resend for transactional emails.
 6. Run `pnpm install`.
 7. Run `pnpm db:generate`.
@@ -30,6 +30,10 @@ This app uses {{teamModeLabel}}. Billing and product data are owned by a workspa
 ## Database and Auth
 
 Drizzle owns the database schema in `server/db/schema.ts`. Better Auth uses the Drizzle adapter with the organization plugin, so workspaces are implemented by Better Auth organizations. If you add or remove Better Auth plugins, regenerate and review the schema before migrating.
+
+## Billing
+
+Stripe checkout starts at `server/api/billing/checkout.post.ts`. Configure a Stripe webhook endpoint for `/api/stripe/webhook` and subscribe it to `checkout.session.completed` so workspace entitlements are granted after successful payment.
 
 ## Quality Gate
 

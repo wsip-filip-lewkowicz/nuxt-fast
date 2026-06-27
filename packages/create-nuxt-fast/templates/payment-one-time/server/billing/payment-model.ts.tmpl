@@ -1,5 +1,32 @@
+import type { CheckoutSessionParams, CheckoutSessionParamsInput } from './checkout'
+
 export const paymentModel = 'one-time'
 
 export function describePaymentModel() {
   return 'One-time Stripe checkout with durable workspace entitlement.'
+}
+
+export function buildCheckoutSessionParams(input: CheckoutSessionParamsInput): CheckoutSessionParams {
+  return {
+    cancel_url: `${input.appUrl}/pricing`,
+    customer: input.customerId,
+    line_items: [
+      {
+        price: input.priceId,
+        quantity: 1,
+      },
+    ],
+    metadata: {
+      organizationId: input.organizationId,
+      paymentModel,
+    },
+    mode: 'payment',
+    payment_intent_data: {
+      metadata: {
+        organizationId: input.organizationId,
+        paymentModel,
+      },
+    },
+    success_url: `${input.appUrl}${input.returnPath}?checkout=success`,
+  }
 }

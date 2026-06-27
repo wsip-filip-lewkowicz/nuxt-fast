@@ -21,6 +21,21 @@ export const organization = pgTable('organization', {
   updatedAt: timestamp('updated_at').defaultNow().$onUpdate(() => new Date()).notNull(),
 })
 
+export const entitlement = pgTable('entitlement', {
+  id: text('id').primaryKey(),
+  organizationId: text('organization_id').notNull().references(() => organization.id, { onDelete: 'cascade' }),
+  paymentModel: text('payment_model').notNull(),
+  status: text('status').default('inactive').notNull(),
+  stripeCheckoutSessionId: text('stripe_checkout_session_id').unique(),
+  stripeSubscriptionId: text('stripe_subscription_id').unique(),
+  stripePaymentIntentId: text('stripe_payment_intent_id').unique(),
+  currentPeriodEnd: timestamp('current_period_end'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().$onUpdate(() => new Date()).notNull(),
+}, table => [
+  index('entitlement_organization_id_idx').on(table.organizationId),
+])
+
 export const session = pgTable('session', {
   id: text('id').primaryKey(),
   expiresAt: timestamp('expires_at').notNull(),
@@ -126,9 +141,17 @@ export const accountRelations = relations(account, ({ one }) => ({
 }))
 
 export const organizationRelations = relations(organization, ({ many }) => ({
+  entitlements: many(entitlement),
   invitations: many(invitation),
   members: many(member),
   projects: many(project),
+}))
+
+export const entitlementRelations = relations(entitlement, ({ one }) => ({
+  organization: one(organization, {
+    fields: [entitlement.organizationId],
+    references: [organization.id],
+  }),
 }))
 
 export const memberRelations = relations(member, ({ one }) => ({

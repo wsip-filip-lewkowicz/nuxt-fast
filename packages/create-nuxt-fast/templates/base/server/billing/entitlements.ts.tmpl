@@ -1,0 +1,60 @@
+import { eq } from 'drizzle-orm'
+import { nanoid } from 'nanoid'
+import { db } from '../db/client'
+import { entitlement } from '../db/schema'
+import { paymentModel } from './payment-model'
+
+export type EntitlementStatus = 'active' | 'inactive' | 'past_due'
+
+export async function grantEntitlement(input: {
+  currentPeriodEnd?: Date | null
+  organizationId: string
+  status: EntitlementStatus
+  stripeCheckoutSessionId?: string | null
+  stripePaymentIntentId?: string | null
+  stripeSubscriptionId?: string | null
+}) {
+  const [existing] = await db
+    .select({ id: entitlement.id })
+    .from(entitlement)
+    .where(eq(entitlement.organizationId, input.organizationId))
+    .limit(1)
+
+  const values = {
+    currentPeriodEnd: input.currentPeriodEnd ?? null,
+    paymentModel,
+    status: input.status,
+    stripeCheckoutSessionId: input.stripeCheckoutSessionId ?? null,
+    stripePaymentIntentId: input.stripePaymentIntentId ?? null,
+    stripeSubscriptionId: input.stripeSubscriptionId ?? null,
+  }
+
+  if (existing) {
+    await db
+      .update(entitlement)
+      .set(values)
+      .where(eq(entitlement.id, existing.id))
+
+    return existing.id
+  }
+
+  const id = nanoid()
+
+  await db.insert(entitlement).values({
+    id,
+    organizationId: input.organizationId,
+    ...values,
+  })
+
+  return id
+}
+
+export async function hasActiveEntitlement(organizationId: string) {
+  const [row] = await db
+    .select({ status: entitlement.status })
+    .from(entitlement)
+    .where(eq(entitlement.organizationId, organizationId))
+    .limit(1)
+
+  return row?.status === 'active'
+}

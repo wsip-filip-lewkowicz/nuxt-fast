@@ -1,5 +1,32 @@
+import type { CheckoutSessionParams, CheckoutSessionParamsInput } from './checkout'
+
 export const paymentModel = 'subscription'
 
 export function describePaymentModel() {
   return 'Recurring subscriptions with monthly or yearly Stripe prices.'
+}
+
+export function buildCheckoutSessionParams(input: CheckoutSessionParamsInput): CheckoutSessionParams {
+  return {
+    cancel_url: `${input.appUrl}/pricing`,
+    customer: input.customerId,
+    line_items: [
+      {
+        price: input.priceId,
+        quantity: 1,
+      },
+    ],
+    metadata: {
+      organizationId: input.organizationId,
+      paymentModel,
+    },
+    mode: 'subscription',
+    subscription_data: {
+      metadata: {
+        organizationId: input.organizationId,
+        paymentModel,
+      },
+    },
+    success_url: `${input.appUrl}${input.returnPath}?checkout=success`,
+  }
 }

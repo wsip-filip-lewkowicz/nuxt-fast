@@ -1,0 +1,21 @@
+import { createWorkspaceCheckoutSession } from '../../billing/checkout'
+
+export default defineEventHandler(async (event) => {
+  const body = await readBody<{ organizationId: string, returnPath?: string }>(event)
+
+  if (!body.organizationId) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'organizationId is required',
+    })
+  }
+
+  const session = await createWorkspaceCheckoutSession({
+    organizationId: body.organizationId,
+    returnPath: body.returnPath,
+  })
+
+  return {
+    url: session.url,
+  }
+})
