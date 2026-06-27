@@ -9,30 +9,10 @@ Run these from the repository root:
 ```sh
 pnpm test
 pnpm pack:check
+pnpm smoke:generated
 ```
 
-Before cutting a release, also generate a full team subscription app and run its quality gate:
-
-```sh
-tmpdir=$(mktemp -d /tmp/nuxt-fast-release-XXXXXX)
-pnpm run create --name release-smoke --subscription --team --posthog --sentry --no-install --no-git --target-dir "$tmpdir/release-smoke" --yes
-cd "$tmpdir/release-smoke"
-pnpm install --ignore-scripts
-cp .env.local.example .env
-if NODE_ENV=production pnpm env:check; then
-  echo "Expected production env check to fail with local placeholder auth values"
-  exit 1
-fi
-pnpm exec nuxt prepare
-if node ./scripts/check-migrations.mjs; then
-  echo "Expected migration check to fail before pnpm db:generate"
-  exit 1
-fi
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build:ci
-```
+`pnpm smoke:generated` creates a full team subscription app with PostHog and Sentry overlays in a temporary directory, verifies expected safety failures, then runs install, Nuxt prepare, lint, typecheck, tests, and the CI build smoke.
 
 ## Owner Decisions
 

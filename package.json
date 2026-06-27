@@ -6,6 +6,7 @@
     "create": "pnpm --filter create-nuxt-fast start",
     "pack:check": "pnpm --dir packages/create-nuxt-fast pack --dry-run",
     "scaffold": "pnpm --filter create-nuxt-fast start",
+    "smoke:generated": "node ./scripts/smoke-generated.mjs",
     "test": "pnpm --filter create-nuxt-fast test"
   }
 }
