@@ -25,6 +25,8 @@ Install dependencies if the generator did not already do it:
 pnpm install
 ```
 
+Commit the generated `pnpm-lock.yaml` before relying on GitHub Actions or Vercel. Both use frozen-lockfile installs so dependency resolution stays reproducible after the first local install.
+
 Create a local smoke-test environment file:
 
 ```sh
@@ -235,6 +237,8 @@ The generated `vercel.json` pins the framework and commands:
 - install: `pnpm install --frozen-lockfile`
 - build: `pnpm build`
 - dev: `pnpm dev`
+
+Because install uses `--frozen-lockfile`, Vercel deploys and GitHub Actions expect `pnpm-lock.yaml` to be committed.
 
 Keep production secrets in Vercel Project Settings, not in `vercel.json`.
 
