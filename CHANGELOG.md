@@ -8,6 +8,7 @@ Initial public-ready starter generator baseline:
 
 - flat Nuxt 4 generated app with Nuxt UI and Tailwind CSS 4,
 - Better Auth workspace-backed accounts with solo and team UI modes,
+- owner/admin role gates for workspace billing checkout and member invitations,
 - Stripe subscription or one-time payment model selection,
 - Neon Postgres with Drizzle schema, migration guards, and database checks,
 - Resend and Maizzle transactional email template flow,
