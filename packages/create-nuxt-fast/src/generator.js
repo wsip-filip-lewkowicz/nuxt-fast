@@ -63,6 +63,28 @@ function createTemplateContext(options) {
   return {
     ...options,
     nuxtModules: options.sentry ? "'@nuxt/ui', '@sentry/nuxt/module'" : "'@nuxt/ui'",
+    sentryConfigPrelude: options.sentry
+      ? `import process from 'node:process'
+
+const sentrySourceMapsEnabled = Boolean(
+  process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT,
+)
+
+`
+      : '',
+    sentryNuxtConfig: options.sentry
+      ? `  sourcemap: sentrySourceMapsEnabled ? { client: 'hidden' } : false,
+  sentry: {
+    org: process.env.SENTRY_ORG,
+    project: process.env.SENTRY_PROJECT,
+    authToken: process.env.SENTRY_AUTH_TOKEN,
+    sourcemaps: {
+      disable: !sentrySourceMapsEnabled,
+      filesToDeleteAfterUpload: ['.output/**/public/**/*.map'],
+    },
+  },
+`
+      : '',
     teamModeLabel: options.teamMode ? 'team workspaces' : 'personal workspaces',
     paymentCadenceLabel: options.paymentModel === 'subscription' ? '/ month' : 'one time',
     analyticsSection: options.posthog ? '- PostHog product analytics\n' : '',
@@ -120,7 +142,9 @@ Copy \`.env.sentry.example\` values into \`.env\` and your Vercel project settin
 cat .env.sentry.example >> .env
 \`\`\`
 
-The generated app includes client and server Sentry config. Stripe webhook failures include route and event context when the event signature was valid. Add Sentry release/source-map upload settings when you are ready for production error triage.`)
+The generated app includes client and server Sentry config. Stripe webhook failures include route and event context when the event signature was valid.
+
+Set \`SENTRY_ORG\`, \`SENTRY_PROJECT\`, and \`SENTRY_AUTH_TOKEN\` to enable hidden client source maps and upload them during production builds. Without the full upload env set, source-map upload is disabled so local and CI builds stay quiet.`)
   }
 
   if (!sections.length) {
