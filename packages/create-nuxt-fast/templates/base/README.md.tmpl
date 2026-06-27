@@ -137,6 +137,15 @@ The example Project domain is wired through `server/api/projects`. Both list and
 
 Use this as the pattern for your first paid product feature.
 
+## Health Checks
+
+The app exposes two operational endpoints:
+
+- `/api/health`: cheap liveness check with no external dependencies.
+- `/api/ready`: readiness check that runs `select 1` against `DATABASE_URL`.
+
+Use `/api/health` for uptime probes and `/api/ready` for deploy or infrastructure checks where a database failure should be visible.
+
 ## Auth And Onboarding
 
 The generated app includes:

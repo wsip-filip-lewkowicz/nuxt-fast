@@ -4,7 +4,7 @@ import { getServerEnv } from '../config/env'
 import * as schema from './schema'
 
 const env = getServerEnv()
-const sql = neon(env.DATABASE_URL)
+export const sql = neon(env.DATABASE_URL)
 
 export const db = drizzle({
   client: sql,
