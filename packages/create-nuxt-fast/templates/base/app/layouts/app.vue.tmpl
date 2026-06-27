@@ -1,0 +1,70 @@
+<script setup lang="ts">
+import { signOut } from '../lib/auth-client'
+
+interface WorkspaceSummary {
+  id: string
+  name: string
+  role: string
+}
+
+const signingOut = ref(false)
+
+const { data: me } = await useFetch<{
+  activeWorkspace: WorkspaceSummary | null
+}>('/api/me')
+
+const activeWorkspace = computed(() => me.value?.activeWorkspace ?? null)
+
+async function handleSignOut() {
+  signingOut.value = true
+
+  try {
+    await signOut()
+    await navigateTo('/sign-in')
+  }
+  finally {
+    signingOut.value = false
+  }
+}
+</script>
+
+<template>
+  <div class="min-h-[100dvh] bg-slate-50 text-slate-950">
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <NuxtLink to="/app" class="text-sm font-semibold tracking-tight text-slate-950">
+            {{appName}}
+          </NuxtLink>
+          <p class="mt-1 text-xs text-slate-500">
+            {{ activeWorkspace ? `${activeWorkspace.name} · ${activeWorkspace.role}` : 'Workspace loading' }}
+          </p>
+        </div>
+
+        <nav class="flex flex-wrap items-center gap-2">
+          <NuxtLink
+            to="/app"
+            class="rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
+            exact-active-class="bg-slate-950 text-white hover:bg-slate-950 hover:text-white"
+          >
+            Dashboard
+          </NuxtLink>
+          <NuxtLink
+            to="/pricing"
+            class="rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
+          >
+            Billing
+          </NuxtLink>
+{{teamNavigationItem}}
+          <UButton color="neutral" variant="outline" size="sm" :loading="signingOut" @click="handleSignOut">
+            Sign out
+          </UButton>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-6 py-8">
+      <slot />
+    </main>
+  </div>
+</template>

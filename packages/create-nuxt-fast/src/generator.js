@@ -67,6 +67,15 @@ function createTemplateContext(options) {
     analyticsSection: options.posthog ? '- PostHog product analytics\n' : '',
     sentrySection: options.sentry ? '- Sentry error tracking\n' : '',
     observabilitySetup: createObservabilitySetup(options),
+    teamNavigationItem: options.teamMode
+      ? `          <NuxtLink
+            to="/app/members"
+            class="rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
+            exact-active-class="bg-slate-950 text-white hover:bg-slate-950 hover:text-white"
+          >
+            Members
+          </NuxtLink>`
+      : '',
     teamSetup: options.teamMode
       ? 'Team mode adds `/app/members`, invitation emails, and `/accept-invitation/[id]`. Invite links are generated from `AUTH_TRUSTED_ORIGIN`, so keep that value aligned with your production domain.'
       : 'Solo mode still stores product and billing data on a personal workspace. You can enable team mode later by adding the Better Auth organization UI routes and invitation email flow.',

@@ -173,6 +173,8 @@ The generated app includes:
 
 Better Auth creates the user session, and the server creates a personal workspace after signup. `/api/me` returns the active workspace, entitlement summary, and session used by the dashboard.
 
+Authenticated product screens use `app/layouts/app.vue`. Add product navigation there when your app grows beyond the generated Project example.
+
 ## Email
 
 Resend sends transactional emails from `server/email/resend.ts`. Maizzle source templates live in `emails/source`.
