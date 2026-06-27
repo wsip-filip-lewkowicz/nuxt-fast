@@ -1,0 +1,76 @@
+import type Stripe from 'stripe'
+import { eq } from 'drizzle-orm'
+import { trackProductEvent } from '../analytics/posthog'
+import { getServerEnv } from '../config/env'
+import { db } from '../db/client'
+import { organization } from '../db/schema'
+import { buildCheckoutSessionParams } from './payment-model'
+import { stripe } from './stripe'
+
+export async function createWorkspaceCheckoutSession(input: {
+  organizationId: string
+  returnPath?: string
+}) {
+  const env = getServerEnv()
+  const [workspace] = await db
+    .select({
+      name: organization.name,
+      stripeCustomerId: organization.stripeCustomerId,
+    })
+    .from(organization)
+    .where(eq(organization.id, input.organizationId))
+    .limit(1)
+
+  if (!workspace) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Workspace not found',
+    })
+  }
+
+  const customerId = workspace.stripeCustomerId ?? await createStripeCustomer(input.organizationId, workspace.name)
+  const appUrl = env.AUTH_TRUSTED_ORIGIN
+  const session = await stripe.checkout.sessions.create(buildCheckoutSessionParams({
+    appUrl,
+    customerId,
+    organizationId: input.organizationId,
+    priceId: env.STRIPE_PRICE_ID,
+    returnPath: input.returnPath ?? '/app',
+  }))
+
+  trackProductEvent({
+    distinctId: input.organizationId,
+    event: 'checkout_started',
+    properties: {
+      checkoutSessionId: session.id,
+    },
+  })
+
+  return session
+}
+
+async function createStripeCustomer(organizationId: string, name: string) {
+  const customer = await stripe.customers.create({
+    metadata: {
+      organizationId,
+    },
+    name,
+  })
+
+  await db
+    .update(organization)
+    .set({ stripeCustomerId: customer.id })
+    .where(eq(organization.id, organizationId))
+
+  return customer.id
+}
+
+export interface CheckoutSessionParamsInput {
+  appUrl: string
+  customerId: string
+  organizationId: string
+  priceId: string
+  returnPath: string
+}
+
+export type CheckoutSessionParams = Stripe.Checkout.SessionCreateParams

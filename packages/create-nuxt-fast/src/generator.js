@@ -1,5 +1,5 @@
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
-import { dirname, join, relative } from 'node:path'
+import { access, mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { basename, dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawn } from 'node:child_process'
 import { normalizeOptions } from './config.js'
@@ -62,6 +62,7 @@ async function assertTargetDirIsAvailable(targetDir) {
 function createTemplateContext(options) {
   return {
     ...options,
+    nuxtModules: options.sentry ? "'@nuxt/ui', '@sentry/nuxt/module'" : "'@nuxt/ui'",
     teamModeLabel: options.teamMode ? 'team workspaces' : 'personal workspaces',
     analyticsSection: options.posthog ? '- PostHog product analytics\n' : '',
     sentrySection: options.sentry ? '- Sentry error tracking\n' : '',
@@ -83,7 +84,55 @@ async function copyTemplate(sourceDir, targetDir, context) {
 
     const contents = await readFile(sourcePath, 'utf8')
     await mkdir(dirname(targetPath), { recursive: true })
-    await writeFile(targetPath, render(contents, context))
+    await writeRenderedFile(targetPath, render(contents, context))
+  }
+}
+
+async function writeRenderedFile(targetPath, contents) {
+  if (basename(targetPath) === 'package.json' && await fileExists(targetPath)) {
+    const current = JSON.parse(await readFile(targetPath, 'utf8'))
+    const incoming = JSON.parse(contents)
+    await writeFile(targetPath, `${JSON.stringify(mergePackageJson(current, incoming), null, 2)}\n`)
+    return
+  }
+
+  await writeFile(targetPath, contents)
+}
+
+function mergePackageJson(current, incoming) {
+  return {
+    ...current,
+    ...incoming,
+    dependencies: sortObject({
+      ...current.dependencies,
+      ...sortObject(incoming.dependencies),
+    }),
+    devDependencies: sortObject({
+      ...current.devDependencies,
+      ...incoming.devDependencies,
+    }),
+    scripts: sortObject({
+      ...current.scripts,
+      ...incoming.scripts,
+    }),
+  }
+}
+
+function sortObject(value) {
+  if (!value) {
+    return undefined
+  }
+
+  return Object.fromEntries(Object.entries(value).sort(([left], [right]) => left.localeCompare(right)))
+}
+
+async function fileExists(path) {
+  try {
+    await access(path)
+    return true
+  }
+  catch {
+    return false
   }
 }
 

@@ -1,0 +1,36 @@
+import { Resend } from 'resend'
+import { getServerEnv } from '../config/env'
+import { captureServerError } from '../observability/sentry'
+
+const env = getServerEnv()
+const resend = new Resend(env.RESEND_API_KEY)
+
+export interface SendEmailInput {
+  html: string
+  subject: string
+  to: string | string[]
+}
+
+export async function sendEmail(input: SendEmailInput) {
+  const { data, error } = await resend.emails.send({
+    from: env.EMAIL_FROM,
+    html: input.html,
+    subject: input.subject,
+    to: Array.isArray(input.to) ? input.to : [input.to],
+  })
+
+  if (error) {
+    captureServerError(error, {
+      subject: input.subject,
+      to: input.to,
+    })
+
+    throw createError({
+      data: error,
+      statusCode: 502,
+      statusMessage: 'Email delivery failed',
+    })
+  }
+
+  return data
+}

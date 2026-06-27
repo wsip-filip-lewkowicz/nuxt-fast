@@ -40,6 +40,7 @@ describe('generateProject', () => {
       const checkoutRoute = await readFile(join(projectDir, 'server/api/billing/checkout.post.ts'), 'utf8')
       const dbSchema = await readFile(join(projectDir, 'server/db/schema.ts'), 'utf8')
       const drizzleConfig = await readFile(join(projectDir, 'drizzle.config.ts'), 'utf8')
+      const nuxtConfig = await readFile(join(projectDir, 'nuxt.config.ts'), 'utf8')
       const paymentModel = await readFile(join(projectDir, 'server/billing/payment-model.ts'), 'utf8')
       const stripeWebhook = await readFile(join(projectDir, 'server/api/stripe/webhook.post.ts'), 'utf8')
       const readme = await readFile(join(projectDir, 'README.md'), 'utf8')
@@ -61,6 +62,8 @@ describe('generateProject', () => {
       assert.match(drizzleConfig, /dialect: 'postgresql'/)
       assert.match(packageJson, /"name": "client-portal"/)
       assert.match(packageJson, /"db:generate"/)
+      assert.match(packageJson, /"@sentry\/nuxt"/)
+      assert.match(nuxtConfig, /@sentry\/nuxt\/module/)
       assert.match(paymentModel, /one-time/)
       assert.match(paymentModel, /mode: 'payment'/)
       assert.match(readme, /team workspaces/)
@@ -98,6 +101,66 @@ describe('generateProject', () => {
 
       assert.match(paymentModel, /mode: 'subscription'/)
       assert.match(paymentModel, /subscription_data/)
+    }
+    finally {
+      process.chdir(cwd)
+      await rm(tempDir, { force: true, recursive: true })
+    }
+  })
+
+  it('merges optional package dependencies into the generated package', async () => {
+    const cwd = process.cwd()
+    const tempDir = await mkdtemp(join(tmpdir(), 'nuxt-fast-'))
+
+    try {
+      process.chdir(tempDir)
+
+      await generateProject({
+        appName: 'Observed App',
+        installDependencies: false,
+        initializeGit: false,
+        posthog: true,
+        sentry: true,
+      })
+
+      const packageJson = JSON.parse(
+        await readFile(join(tempDir, 'observed-app/package.json'), 'utf8'),
+      )
+
+      assert.equal(packageJson.dependencies['@sentry/nuxt'].startsWith('^10.'), true)
+      assert.equal(packageJson.dependencies['posthog-node'].startsWith('^5.'), true)
+      assert.equal(packageJson.dependencies.nuxt.startsWith('^4.'), true)
+    }
+    finally {
+      process.chdir(cwd)
+      await rm(tempDir, { force: true, recursive: true })
+    }
+  })
+
+  it('omits optional observability modules when they are disabled', async () => {
+    const cwd = process.cwd()
+    const tempDir = await mkdtemp(join(tmpdir(), 'nuxt-fast-'))
+
+    try {
+      process.chdir(tempDir)
+
+      await generateProject({
+        appName: 'Plain App',
+        initializeGit: false,
+        installDependencies: false,
+        posthog: false,
+        sentry: false,
+      })
+
+      const projectDir = join(tempDir, 'plain-app')
+      const packageJson = await readFile(join(projectDir, 'package.json'), 'utf8')
+      const nuxtConfig = await readFile(join(projectDir, 'nuxt.config.ts'), 'utf8')
+
+      assert.doesNotMatch(packageJson, /posthog-node/)
+      assert.doesNotMatch(packageJson, /@sentry\/nuxt/)
+      assert.doesNotMatch(nuxtConfig, /@sentry\/nuxt\/module/)
+      await assert.rejects(readFile(join(projectDir, '.env.posthog.example'), 'utf8'))
+      await assert.rejects(readFile(join(projectDir, '.env.sentry.example'), 'utf8'))
     }
     finally {
       process.chdir(cwd)

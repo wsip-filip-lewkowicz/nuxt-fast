@@ -2,7 +2,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   css: ['~/assets/css/main.css'],
   devtools: { enabled: true },
-  modules: ['@nuxt/ui'],
+  modules: [{{nuxtModules}}],
   runtimeConfig: {
     authTrustedOrigin: '',
     databaseUrl: '',
@@ -15,6 +15,7 @@ export default defineNuxtConfig({
     public: {
       appName: '{{appName}}',
       appUrl: '',
+      sentryDsn: '',
       stripePublishableKey: '',
     },
   },

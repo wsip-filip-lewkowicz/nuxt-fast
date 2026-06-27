@@ -1,6 +1,24 @@
-export function trackProductEvent(eventName: string, properties: Record<string, unknown> = {}) {
-  return {
-    eventName,
-    properties,
-  }
+import process from 'node:process'
+import { PostHog } from 'posthog-node'
+
+const posthogKey = process.env.POSTHOG_KEY
+
+export const posthog = posthogKey
+  ? new PostHog(posthogKey, {
+      host: process.env.POSTHOG_HOST || 'https://us.i.posthog.com',
+    })
+  : null
+
+export interface TrackProductEventInput {
+  distinctId: string
+  event: string
+  properties?: Record<string, unknown>
+}
+
+export function trackProductEvent(input: TrackProductEventInput) {
+  posthog?.capture({
+    distinctId: input.distinctId,
+    event: input.event,
+    properties: input.properties,
+  })
 }

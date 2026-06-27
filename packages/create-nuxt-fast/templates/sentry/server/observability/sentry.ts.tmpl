@@ -1,6 +1,7 @@
+import * as Sentry from '@sentry/nuxt'
+
 export function captureServerError(error: unknown, context: Record<string, unknown> = {}) {
-  return {
-    error,
-    context,
-  }
+  Sentry.captureException(error, {
+    extra: context,
+  })
 }
