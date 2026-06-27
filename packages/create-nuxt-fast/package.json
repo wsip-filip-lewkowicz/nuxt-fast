@@ -20,7 +20,9 @@
   },
   "files": [
     "bin",
-    "src",
+    "src/cli.js",
+    "src/config.js",
+    "src/generator.js",
     "templates"
   ],
   "engines": {
