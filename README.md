@@ -54,6 +54,8 @@ pnpm env:check
 pnpm dev
 ```
 
+This local env is for compile/build smoke. To test signup, workspace data, checkout, and webhooks, replace it with real values from `.env.example`, run the generated `pnpm db:generate`, `pnpm db:migrations:check`, `pnpm db:check`, and `pnpm db:migrate` commands, then start the Stripe webhook listener shown in the generated README.
+
 Use `.env.example` when you are ready to replace the local smoke-test values with real Neon, Stripe, Resend, and auth configuration. It uses `https://your-domain.com` placeholders for production app/auth URLs.
 
 ## Release Readiness
