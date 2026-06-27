@@ -25,13 +25,7 @@ Install dependencies if the generator did not already do it:
 pnpm install
 ```
 
-Create your environment file:
-
-```sh
-cp .env.example .env
-```
-
-For a local shape-only smoke check before connecting real providers, copy the dummy local example instead:
+Create a local smoke-test environment file:
 
 ```sh
 cp .env.local.example .env
@@ -39,6 +33,8 @@ pnpm env:check
 ```
 
 The dummy database URL is not a real Neon database, so `pnpm db:check` still requires replacing `DATABASE_URL`.
+
+When you are ready to connect real providers, use `.env.example` as the production-shaped template and replace every empty value.
 
 Generate a Better Auth secret:
 

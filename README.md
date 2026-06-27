@@ -48,9 +48,12 @@ pnpm --filter create-nuxt-fast start --name launch-kit --one-time --solo --targe
 After generation:
 
 ```sh
-cp .env.example .env
+cp .env.local.example .env
+pnpm env:check
 pnpm dev
 ```
+
+Use `.env.example` when you are ready to replace the local smoke-test values with real Neon, Stripe, Resend, and auth configuration.
 
 ## Release Readiness
 

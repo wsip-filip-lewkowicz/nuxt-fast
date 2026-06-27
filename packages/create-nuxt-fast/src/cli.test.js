@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseCliArgs, resolveOptions } from './cli.js'
+import { getProjectNextSteps, parseCliArgs, resolveOptions } from './cli.js'
 
 describe('parseCliArgs', () => {
   it('parses positional app names and variant flags', () => {
@@ -67,5 +67,24 @@ describe('resolveOptions', () => {
 
     assert.equal(options.installDependencies, true)
     assert.equal(options.initializeGit, true)
+  })
+})
+
+describe('getProjectNextSteps', () => {
+  it('starts generated projects from the local smoke-test env example', () => {
+    assert.deepEqual(getProjectNextSteps({ installDependencies: true }), [
+      'cp .env.local.example .env',
+      'pnpm env:check',
+      'pnpm dev',
+    ])
+  })
+
+  it('includes install when dependencies were skipped', () => {
+    assert.deepEqual(getProjectNextSteps({ installDependencies: false }), [
+      'pnpm install',
+      'cp .env.local.example .env',
+      'pnpm env:check',
+      'pnpm dev',
+    ])
   })
 })

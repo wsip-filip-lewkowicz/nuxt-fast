@@ -24,6 +24,16 @@ After publishing, the package is intended to be used as:
 pnpm create nuxt-fast@latest
 ```
 
+First local run in a generated app:
+
+```sh
+cp .env.local.example .env
+pnpm env:check
+pnpm dev
+```
+
+Use `.env.example` when replacing the smoke-test values with real Neon, Stripe, Resend, and Better Auth configuration.
+
 ## Options
 
 - `--name <name>` sets the app name. Positional names are also supported.

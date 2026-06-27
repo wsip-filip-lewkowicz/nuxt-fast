@@ -19,12 +19,9 @@ export async function run(argv = process.argv.slice(2)) {
     printProjectSummary(options)
     console.log('\nNext steps:')
 
-    if (!options.installDependencies) {
-      console.log('  pnpm install')
+    for (const step of getProjectNextSteps(options)) {
+      console.log(`  ${step}`)
     }
-
-    console.log('  cp .env.example .env')
-    console.log('  pnpm dev')
   }
   catch (error) {
     console.error(error instanceof Error ? error.message : error)
@@ -74,6 +71,15 @@ export async function resolveOptions(parsed) {
   finally {
     rl.close()
   }
+}
+
+export function getProjectNextSteps(options) {
+  return [
+    ...(!options.installDependencies ? ['pnpm install'] : []),
+    'cp .env.local.example .env',
+    'pnpm env:check',
+    'pnpm dev',
+  ]
 }
 
 export function parseCliArgs(argv) {
