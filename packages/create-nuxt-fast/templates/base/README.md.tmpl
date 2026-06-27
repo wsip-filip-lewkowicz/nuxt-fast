@@ -64,6 +64,14 @@ Check the environment shape before starting the app:
 pnpm env:check
 ```
 
+Before deploying, verify the production security profile:
+
+```sh
+NODE_ENV=production pnpm env:check
+```
+
+Production auth origins must use HTTPS and `BETTER_AUTH_SECRET` must not be the dummy local smoke-test value. Better Auth secure cookies are enabled automatically when `NODE_ENV=production`.
+
 Check the Neon database connection:
 
 ```sh

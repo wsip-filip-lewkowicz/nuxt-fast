@@ -1,0 +1,13 @@
+import { describe, expect, it } from 'vitest'
+import { shouldUseSecureCookies } from './security'
+
+describe('shouldUseSecureCookies', () => {
+  it('uses secure cookies in production', () => {
+    expect(shouldUseSecureCookies('production')).toBe(true)
+  })
+
+  it('keeps localhost development cookies usable outside production', () => {
+    expect(shouldUseSecureCookies('development')).toBe(false)
+    expect(shouldUseSecureCookies('test')).toBe(false)
+  })
+})

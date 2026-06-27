@@ -18,6 +18,11 @@ tmpdir=$(mktemp -d /tmp/nuxt-fast-release-XXXXXX)
 pnpm run create --name release-smoke --subscription --team --posthog --sentry --no-install --no-git --target-dir "$tmpdir/release-smoke" --yes
 cd "$tmpdir/release-smoke"
 pnpm install --ignore-scripts
+cp .env.local.example .env
+if NODE_ENV=production pnpm env:check; then
+  echo "Expected production env check to fail with local placeholder auth values"
+  exit 1
+fi
 pnpm exec nuxt prepare
 if node ./scripts/check-migrations.mjs; then
   echo "Expected migration check to fail before pnpm db:generate"

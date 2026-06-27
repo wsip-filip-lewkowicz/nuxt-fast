@@ -5,12 +5,16 @@ import { getServerEnv } from '../config/env'
 import { db } from '../db/client'
 import * as schema from '../db/schema'
 import { accessControl, admin, member, owner } from './permissions'
+import { shouldUseSecureCookies } from './security'
 import { createPersonalWorkspaceForUser, getInitialWorkspaceId } from './workspace'
 
 const env = getServerEnv()
 
 export const auth = betterAuth({
   appName: '{{appName}}',
+  advanced: {
+    useSecureCookies: shouldUseSecureCookies(),
+  },
   baseURL: env.BETTER_AUTH_URL,
   database: drizzleAdapter(db, {
     provider: 'pg',

@@ -24,7 +24,19 @@ const envSchema = z.object({
 })
 
 const checkDatabase = process.argv.includes('--database')
-const result = envSchema.safeParse(process.env)
+const productionEnvSchema = envSchema.superRefine((env, ctx) => {
+  requireHttpsUrl(ctx, env.AUTH_TRUSTED_ORIGIN, 'AUTH_TRUSTED_ORIGIN')
+  requireHttpsUrl(ctx, env.BETTER_AUTH_URL, 'BETTER_AUTH_URL')
+
+  if (env.BETTER_AUTH_SECRET === 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') {
+    ctx.addIssue({
+      code: 'custom',
+      message: 'Use a real Better Auth secret in production.',
+      path: ['BETTER_AUTH_SECRET'],
+    })
+  }
+})
+const result = (process.env.NODE_ENV === 'production' ? productionEnvSchema : envSchema).safeParse(process.env)
 
 if (!result.success) {
   console.error('Environment check failed:')
@@ -42,4 +54,14 @@ if (checkDatabase) {
   const sql = neon(result.data.DATABASE_URL)
   await sql`select 1 as ok`
   console.log('Database connection check passed.')
+}
+
+function requireHttpsUrl(ctx, value, key) {
+  if (new URL(value).protocol !== 'https:') {
+    ctx.addIssue({
+      code: 'custom',
+      message: `${key} must use HTTPS in production.`,
+      path: [key],
+    })
+  }
 }
