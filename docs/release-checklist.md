@@ -19,7 +19,6 @@ pnpm smoke:generated
 Do not publish until these decisions are explicit:
 
 - npm package name and ownership are confirmed,
-- license is chosen,
 - `private` is removed from `packages/create-nuxt-fast/package.json`,
 - versioning policy is chosen,
 - release channel is chosen: manual `pnpm publish` or GitHub release automation,

@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "description": "Opinionated Nuxt starter generator for indie software products.",
   "type": "module",
+  "license": "MIT",
   "private": true,
   "keywords": [
     "nuxt",
