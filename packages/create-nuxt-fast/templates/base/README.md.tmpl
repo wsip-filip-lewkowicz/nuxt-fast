@@ -136,6 +136,8 @@ Copy the `whsec_...` value into `STRIPE_WEBHOOK_SECRET`.
 
 The selected payment model is `{{paymentModel}}`. The implementation lives in `server/billing/payment-model.ts`.
 
+Stripe webhook events are recorded in `stripe_webhook_event` before business logic runs. Duplicate completed events are acknowledged without granting the entitlement again, and failed events are marked for retry visibility.
+
 ## Project API
 
 The example Project domain is wired through `server/api/projects`. Both list and create routes require:

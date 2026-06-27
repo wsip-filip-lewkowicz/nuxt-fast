@@ -1,0 +1,71 @@
+import { eq } from 'drizzle-orm'
+import { db } from '../db/client'
+import { stripeWebhookEvent } from '../db/schema'
+
+type StripeWebhookEventStatus = 'completed' | 'failed' | 'processing'
+
+export async function claimStripeWebhookEvent(input: {
+  id: string
+  type: string
+}) {
+  const inserted = await db
+    .insert(stripeWebhookEvent)
+    .values({
+      id: input.id,
+      status: 'processing',
+      type: input.type,
+    })
+    .onConflictDoNothing()
+    .returning({ id: stripeWebhookEvent.id })
+
+  if (inserted.length > 0) {
+    return true
+  }
+
+  const [row] = await db
+    .select({
+      status: stripeWebhookEvent.status,
+    })
+    .from(stripeWebhookEvent)
+    .where(eq(stripeWebhookEvent.id, input.id))
+    .limit(1)
+
+  if (row?.status === 'completed' || row?.status === 'processing') {
+    return false
+  }
+
+  await updateStripeWebhookEvent(input.id, 'processing', null)
+  return true
+}
+
+export async function completeStripeWebhookEvent(id: string) {
+  await updateStripeWebhookEvent(id, 'completed', null, new Date())
+}
+
+export async function failStripeWebhookEvent(id: string, error: unknown) {
+  await updateStripeWebhookEvent(id, 'failed', stringifyWebhookError(error))
+}
+
+function updateStripeWebhookEvent(
+  id: string,
+  status: StripeWebhookEventStatus,
+  error: string | null,
+  processedAt: Date | null = null,
+) {
+  return db
+    .update(stripeWebhookEvent)
+    .set({
+      error,
+      processedAt,
+      status,
+    })
+    .where(eq(stripeWebhookEvent.id, id))
+}
+
+function stringifyWebhookError(error: unknown) {
+  if (error instanceof Error) {
+    return error.message
+  }
+
+  return String(error)
+}

@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest'
+import { buildCheckoutEntitlementGrant } from './webhook-events'
+
+describe('buildCheckoutEntitlementGrant', () => {
+  it('maps Stripe checkout metadata to a workspace entitlement grant', () => {
+    const grant = buildCheckoutEntitlementGrant({
+      id: 'cs_test',
+      metadata: {
+        organizationId: 'org_test',
+      },
+      payment_intent: 'pi_test',
+      subscription: 'sub_test',
+    })
+
+    expect(grant).toMatchObject({
+      organizationId: 'org_test',
+      status: 'active',
+      stripeCheckoutSessionId: 'cs_test',
+      stripePaymentIntentId: 'pi_test',
+      stripeSubscriptionId: 'sub_test',
+    })
+  })
+
+  it('rejects checkout sessions without organization metadata', () => {
+    expect(() => buildCheckoutEntitlementGrant({
+      id: 'cs_test',
+      metadata: null,
+      payment_intent: null,
+      subscription: null,
+    })).toThrow(/organizationId/)
+  })
+})
