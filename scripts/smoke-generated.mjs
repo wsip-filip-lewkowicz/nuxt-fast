@@ -40,6 +40,13 @@ expectFailure(
   { NODE_ENV: 'production' },
 )
 
+expectFailure(
+  'database check with local placeholder URL',
+  'pnpm',
+  ['db:check'],
+  appDir,
+)
+
 run('pnpm', ['exec', 'nuxt', 'prepare'], appDir)
 
 expectFailure(

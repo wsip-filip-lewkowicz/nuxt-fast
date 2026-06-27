@@ -15,7 +15,7 @@ const envSchema = z.object({
   AUTH_TRUSTED_ORIGIN: z.string().url(),
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.string().url(),
-  DATABASE_URL: z.string().min(1),
+  DATABASE_URL: z.string().url(),
   EMAIL_FROM: z.string().min(1),
   RESEND_API_KEY: z.string().min(1),
   STRIPE_PRICE_ID: z.string().min(1),
@@ -51,6 +51,11 @@ if (!result.success) {
 console.log('Environment variables look valid.')
 
 if (checkDatabase) {
+  if (isPlaceholderDatabaseUrl(result.data.DATABASE_URL)) {
+    console.error('Database connection check skipped: replace DATABASE_URL with a real Neon Postgres URL.')
+    process.exit(1)
+  }
+
   const sql = neon(result.data.DATABASE_URL)
   await sql`select 1 as ok`
   console.log('Database connection check passed.')
@@ -64,4 +69,9 @@ function requireHttpsUrl(ctx, value, key) {
       path: [key],
     })
   }
+}
+
+function isPlaceholderDatabaseUrl(value) {
+  const url = new URL(value)
+  return url.hostname === 'example.com'
 }
