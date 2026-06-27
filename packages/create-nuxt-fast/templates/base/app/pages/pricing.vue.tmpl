@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { authClient } from '../lib/auth-client'
+
 interface WorkspaceSummary {
   id: string
   name: string
@@ -9,9 +11,7 @@ interface MeResponse {
   activeWorkspace: WorkspaceSummary | null
 }
 
-const { data: me } = await useFetch<MeResponse>('/api/me', {
-  server: false,
-})
+const me = ref<MeResponse | null>(null)
 const activeWorkspace = computed(() => me.value?.activeWorkspace ?? null)
 const canManageBilling = computed(() => activeWorkspace.value?.role === 'owner' || activeWorkspace.value?.role === 'admin')
 const checkoutHint = computed(() => {
@@ -26,6 +26,21 @@ const checkoutHint = computed(() => {
   return `Checkout for ${activeWorkspace.value.name}`
 })
 const { checkoutError, checkoutLoading, startCheckout } = useCheckout()
+
+onMounted(async () => {
+  const session = await authClient.getSession()
+
+  if (!session.data) {
+    return
+  }
+
+  try {
+    me.value = await $fetch<MeResponse>('/api/me')
+  }
+  catch {
+    me.value = null
+  }
+})
 
 async function handleCheckout() {
   if (!activeWorkspace.value) {

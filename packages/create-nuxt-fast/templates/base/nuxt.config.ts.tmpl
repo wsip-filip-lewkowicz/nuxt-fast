@@ -13,6 +13,14 @@
       },
     },
   },
+  vite: {
+    optimizeDeps: {
+      include: [
+        'better-auth/client/plugins',
+        'better-auth/vue',
+      ],
+    },
+  },
   runtimeConfig: {
     authTrustedOrigin: '',
     databaseUrl: '',
