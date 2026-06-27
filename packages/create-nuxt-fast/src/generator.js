@@ -71,7 +71,7 @@ function createTemplateContext(options) {
     teamNavigationItem: options.teamMode
       ? `          <NuxtLink
             to="/app/members"
-            class="rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
+            class="shrink-0 rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
             exact-active-class="bg-slate-950 text-white hover:bg-slate-950 hover:text-white"
           >
             Members
@@ -79,7 +79,7 @@ function createTemplateContext(options) {
       : '',
     teamSettingsLink: options.teamMode
       ? `
-        <UButton to="/app/members" class="mt-6" color="neutral" variant="outline">
+        <UButton to="/app/members" class="mt-6" color="neutral" variant="outline" size="sm">
           Manage members
         </UButton>`
       : '',

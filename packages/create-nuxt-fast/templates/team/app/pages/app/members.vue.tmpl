@@ -79,22 +79,33 @@ async function inviteMember() {
       </p>
     </section>
 
-    <form v-else class="mt-8 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="inviteMember">
-      <h2 class="font-semibold">
-        Invite teammate
-      </h2>
-      <p class="mt-1 text-sm text-slate-500">
-        Current role: {{ activeWorkspace.role }}
-      </p>
+    <form v-else class="mt-8 rounded-lg border border-slate-200 bg-white p-5 shadow-sm" @submit.prevent="inviteMember">
+      <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+        <div>
+          <h2 class="font-semibold">
+            Invite teammate
+          </h2>
+          <p class="mt-1 text-sm text-slate-500">
+            Current role: {{ activeWorkspace.role }}
+          </p>
+        </div>
+        <UBadge color="neutral" variant="soft">
+          Better Auth organization
+        </UBadge>
+      </div>
 
-      <div class="mt-5 grid gap-4 md:grid-cols-[1fr_160px]">
-        <label class="block text-sm font-medium">
-          Email
-          <UInput v-model="inviteEmail" class="mt-2" type="email" autocomplete="email" placeholder="teammate@example.com" />
-        </label>
-        <label class="block text-sm font-medium">
-          Role
-          <select v-model="inviteRole" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm">
+      <div class="mt-6 grid max-w-3xl gap-4 md:grid-cols-[1fr_180px]">
+        <div>
+          <label for="invite-email" class="block text-sm font-medium">
+            Email
+          </label>
+          <UInput id="invite-email" v-model="inviteEmail" class="mt-2 w-full" type="email" autocomplete="email" placeholder="teammate@example.com" />
+        </div>
+        <div>
+          <label for="invite-role" class="block text-sm font-medium">
+            Role
+          </label>
+          <select id="invite-role" v-model="inviteRole" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm">
             <option value="member">
               Member
             </option>
@@ -102,7 +113,7 @@ async function inviteMember() {
               Admin
             </option>
           </select>
-        </label>
+        </div>
       </div>
 
       <p v-if="inviteError" class="mt-4 text-sm text-red-600">
