@@ -3,6 +3,16 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   devtools: { enabled: true },
   modules: [{{nuxtModules}}],
+  routeRules: {
+    '/**': {
+      headers: {
+        'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+      },
+    },
+  },
   runtimeConfig: {
     authTrustedOrigin: '',
     databaseUrl: '',

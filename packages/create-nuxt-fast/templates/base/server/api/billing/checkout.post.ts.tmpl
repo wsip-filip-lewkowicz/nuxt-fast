@@ -1,6 +1,13 @@
 import { createWorkspaceCheckoutSession } from '../../billing/checkout'
+import { assertRateLimit } from '../../security/rate-limit'
 
 export default defineEventHandler(async (event) => {
+  assertRateLimit(event, {
+    max: 10,
+    name: 'billing.checkout',
+    windowMs: 60_000,
+  })
+
   const body = await readBody<{ organizationId: string, returnPath?: string }>(event)
 
   if (!body.organizationId) {

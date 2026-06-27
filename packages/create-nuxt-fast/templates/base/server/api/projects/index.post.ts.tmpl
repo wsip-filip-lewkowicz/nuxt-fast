@@ -1,8 +1,15 @@
 import { requireActiveEntitlement, requireWorkspaceMembership } from '../../auth/guards'
 import { createProjectInput } from '../../projects/input'
 import { createProject } from '../../projects/projects'
+import { assertRateLimit } from '../../security/rate-limit'
 
 export default defineEventHandler(async (event) => {
+  assertRateLimit(event, {
+    max: 30,
+    name: 'projects.create',
+    windowMs: 60_000,
+  })
+
   const body = await readBody(event)
   const input = createProjectInput.parse(body)
 

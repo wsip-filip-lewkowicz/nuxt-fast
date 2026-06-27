@@ -146,6 +146,22 @@ The app exposes two operational endpoints:
 
 Use `/api/health` for uptime probes and `/api/ready` for deploy or infrastructure checks where a database failure should be visible.
 
+## Security Baseline
+
+`nuxt.config.ts` sets conservative security headers for all routes:
+
+- `X-Frame-Options`
+- `X-Content-Type-Options`
+- `Referrer-Policy`
+- `Permissions-Policy`
+
+Costly API routes also use a small in-memory rate limiter:
+
+- `/api/billing/checkout`
+- `/api/projects`
+
+This is enough for a starter and local development. For high traffic or multi-region production deployments, replace `server/security/rate-limit.ts` with Redis, Upstash, or another shared store so limits are enforced across instances.
+
 ## Auth And Onboarding
 
 The generated app includes:
