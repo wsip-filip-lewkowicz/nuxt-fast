@@ -8,6 +8,7 @@ Run these from the repository root:
 
 ```sh
 pnpm test
+pnpm npm:name-check
 pnpm pack:check
 pnpm smoke:generated
 ```
@@ -18,9 +19,10 @@ pnpm smoke:generated
 
 Do not publish until these decisions are explicit:
 
-- npm package name and ownership are confirmed,
 - `private` is removed from `packages/create-nuxt-fast/package.json`,
 - public README examples are checked against the final package name.
+
+`create-nuxt-fast` is the candidate npm package name. `pnpm npm:name-check` must return that the name is available immediately before the first public publish; after a successful first publish, remove that check from the release gates.
 
 ## Versioning
 
