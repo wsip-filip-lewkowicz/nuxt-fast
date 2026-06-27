@@ -35,8 +35,8 @@ export async function resolveOptions(parsed) {
     return normalizeOptions({
       ...parsed.options,
       appName: parsed.options.appName || defaultOptions.appName,
-      installDependencies: parsed.options.installDependencies ?? false,
-      initializeGit: parsed.options.initializeGit ?? false,
+      installDependencies: parsed.options.installDependencies ?? defaultOptions.installDependencies,
+      initializeGit: parsed.options.initializeGit ?? defaultOptions.initializeGit,
     })
   }
 

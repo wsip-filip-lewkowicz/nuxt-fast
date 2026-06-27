@@ -56,6 +56,17 @@ describe('parseCliArgs', () => {
 })
 
 describe('resolveOptions', () => {
+  it('uses install and git defaults in yes mode', async () => {
+    const options = await resolveOptions(parseCliArgs([
+      '--name',
+      'Launch Kit',
+      '--yes',
+    ]))
+
+    assert.equal(options.installDependencies, true)
+    assert.equal(options.initializeGit, true)
+  })
+
   it('keeps explicit install and git flags in yes mode', async () => {
     const options = await resolveOptions(parseCliArgs([
       '--name',
@@ -67,6 +78,19 @@ describe('resolveOptions', () => {
 
     assert.equal(options.installDependencies, true)
     assert.equal(options.initializeGit, true)
+  })
+
+  it('keeps explicit no-install and no-git flags in yes mode', async () => {
+    const options = await resolveOptions(parseCliArgs([
+      '--name',
+      'Launch Kit',
+      '--no-install',
+      '--no-git',
+      '--yes',
+    ]))
+
+    assert.equal(options.installDependencies, false)
+    assert.equal(options.initializeGit, false)
   })
 })
 
