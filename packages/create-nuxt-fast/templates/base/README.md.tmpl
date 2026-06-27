@@ -1,0 +1,42 @@
+# {{appName}}
+
+Generated with Nuxt Fast.
+
+## Stack
+
+- Nuxt on Vercel
+- Tailwind CSS 4 and Nuxt UI
+- Neon Postgres with Drizzle
+- Better Auth with workspace-backed accounts
+- Stripe {{paymentModel}} payments
+- Resend with Maizzle email templates
+{{analyticsSection}}{{sentrySection}}
+## Product Model
+
+This app uses {{teamModeLabel}}. Billing and product data are owned by a workspace, including solo accounts.
+
+## Setup
+
+1. Copy `.env.example` to `.env`.
+2. Create a Neon database and set `DATABASE_URL`.
+3. Configure Better Auth and set `BETTER_AUTH_SECRET`.
+4. Configure Stripe for the selected `{{paymentModel}}` payment model.
+5. Configure Resend for transactional emails.
+6. Run `pnpm install`.
+7. Run `pnpm dev`.
+
+## Quality Gate
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm check
+```
+
+Staged linting is available through:
+
+```bash
+pnpm lint:staged
+```
