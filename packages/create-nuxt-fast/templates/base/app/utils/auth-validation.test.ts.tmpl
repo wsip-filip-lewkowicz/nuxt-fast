@@ -1,0 +1,19 @@
+import { describe, expect, it } from 'vitest'
+import { signInSchema, signUpSchema } from './auth-validation'
+
+describe('auth validation', () => {
+  it('validates sign-in credentials with zod', () => {
+    expect(signInSchema.safeParse({
+      email: 'not-an-email',
+      password: '',
+    }).success).toBe(false)
+  })
+
+  it('requires a named user and a stronger password for sign-up', () => {
+    expect(signUpSchema.safeParse({
+      email: 'ada@example.com',
+      name: '',
+      password: 'short',
+    }).success).toBe(false)
+  })
+})

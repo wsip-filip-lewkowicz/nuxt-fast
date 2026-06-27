@@ -1,9 +1,14 @@
 <script setup lang="ts">
+import type { FormSubmitEvent } from '@nuxt/ui'
+import type { SignInSchema } from '../utils/auth-validation'
 import { signIn } from '../utils/auth-client'
+import { signInSchema } from '../utils/auth-validation'
 
 const route = useRoute()
-const email = ref('')
-const password = ref('')
+const state = reactive<Partial<SignInSchema>>({
+  email: '',
+  password: '',
+})
 const errorMessage = ref('')
 const pending = ref(false)
 const redirectPath = computed(() => {
@@ -16,14 +21,14 @@ const redirectPath = computed(() => {
   return '/app'
 })
 
-async function submit() {
+async function submit(event: FormSubmitEvent<SignInSchema>) {
   errorMessage.value = ''
   pending.value = true
 
   try {
     const result = await signIn.email({
-      email: email.value,
-      password: password.value,
+      email: event.data.email,
+      password: event.data.password,
     })
 
     if (result.error) {
@@ -51,26 +56,20 @@ async function submit() {
       <p class="mt-3 text-sm leading-6 text-slate-600">
         Continue to your workspace, billing, and project dashboard.
       </p>
-      <form class="mt-8 space-y-5" @submit.prevent="submit">
-        <div>
-          <label for="email" class="block text-sm font-medium">
-            Email
-          </label>
-          <UInput id="email" v-model="email" class="mt-2 w-full" type="email" autocomplete="email" />
-        </div>
-        <div>
-          <label for="password" class="block text-sm font-medium">
-            Password
-          </label>
-          <UInput id="password" v-model="password" class="mt-2 w-full" type="password" autocomplete="current-password" />
-        </div>
+      <UForm :schema="signInSchema" :state="state" class="mt-8 space-y-5" @submit="submit">
+        <UFormField label="Email" name="email">
+          <UInput v-model="state.email" class="w-full" color="neutral" variant="outline" type="email" autocomplete="email" />
+        </UFormField>
+        <UFormField label="Password" name="password">
+          <UInput v-model="state.password" class="w-full" color="neutral" variant="outline" type="password" autocomplete="current-password" />
+        </UFormField>
         <p v-if="errorMessage" class="text-sm text-red-600">
           {{ errorMessage }}
         </p>
-        <UButton type="submit" block size="lg" :loading="pending">
+        <UButton type="submit" block size="lg" color="primary" :loading="pending">
           Sign in
         </UButton>
-      </form>
+      </UForm>
       <p class="mt-6 text-sm text-slate-600">
         Need an account?
         <NuxtLink class="font-medium text-slate-950 underline decoration-slate-300 underline-offset-4 hover:decoration-slate-950" :to="{ path: '/sign-up', query: redirectPath === '/app' ? {} : { redirect: redirectPath } }">
