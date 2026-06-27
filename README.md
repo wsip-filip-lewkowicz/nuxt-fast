@@ -63,11 +63,7 @@ Use `.env.example` when you are ready to replace the local smoke-test values wit
 Before publishing the CLI package, run:
 
 ```sh
-pnpm test
-pnpm npm:name-check
-pnpm pack:check
-pnpm smoke:packed
-pnpm smoke:generated
+pnpm release:check
 ```
 
 See [docs/release-checklist.md](docs/release-checklist.md) for the full release checklist and owner decisions.

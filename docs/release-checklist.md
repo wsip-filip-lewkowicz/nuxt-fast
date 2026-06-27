@@ -7,6 +7,12 @@ Use this checklist before turning `create-nuxt-fast` into a public package.
 Run these from the repository root:
 
 ```sh
+pnpm release:check
+```
+
+`pnpm release:check` runs:
+
+```sh
 pnpm test
 pnpm npm:name-check
 pnpm pack:check

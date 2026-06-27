@@ -8,6 +8,7 @@
     "create": "pnpm --filter create-nuxt-fast start",
     "npm:name-check": "node ./scripts/check-npm-name.mjs",
     "pack:check": "pnpm --dir packages/create-nuxt-fast pack --dry-run",
+    "release:check": "pnpm test && pnpm npm:name-check && pnpm pack:check && pnpm smoke:packed && pnpm smoke:generated",
     "scaffold": "pnpm --filter create-nuxt-fast start",
     "smoke:generated": "node ./scripts/smoke-generated.mjs",
     "smoke:packed": "node ./scripts/smoke-packed-cli.mjs",

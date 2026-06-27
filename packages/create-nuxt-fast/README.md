@@ -54,11 +54,7 @@ Use `.env.example` when replacing the smoke-test values with real Neon, Stripe, 
 From the repository root:
 
 ```sh
-pnpm test
-pnpm npm:name-check
-pnpm pack:check
-pnpm smoke:packed
-pnpm smoke:generated
+pnpm release:check
 ```
 
 The initial release channel is manual npm publishing after npm ownership is confirmed; see `docs/release-checklist.md`.
