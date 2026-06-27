@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "build": "nuxt build",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "build:ci": "node ./scripts/with-ci-env.mjs pnpm build",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build:ci",
     "db:generate": "drizzle-kit generate",
     "db:check": "node ./scripts/check-env.mjs --database",
     "db:migrate": "drizzle-kit migrate",

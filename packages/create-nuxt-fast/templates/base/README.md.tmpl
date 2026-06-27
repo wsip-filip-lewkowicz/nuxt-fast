@@ -182,13 +182,41 @@ pnpm check
 pnpm db:migrate
 ```
 
+The generated `vercel.json` pins the framework and commands:
+
+- install: `pnpm install --frozen-lockfile`
+- build: `pnpm build`
+- dev: `pnpm dev`
+
+Keep production secrets in Vercel Project Settings, not in `vercel.json`.
+
+## CI And Build Smoke
+
+GitHub Actions runs:
+
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build:ci
+```
+
+`pnpm build:ci` injects dummy server-only env vars so Nuxt can compile routes that validate env at module load time. It does not check real Neon, Stripe, Resend, PostHog, or Sentry credentials.
+
+Use these checks for real infrastructure:
+
+```sh
+pnpm env:check
+pnpm db:check
+```
+
 ## Quality Gate
 
 ```sh
 pnpm lint
 pnpm typecheck
 pnpm test
-pnpm build
+pnpm build:ci
 pnpm check
 ```
 
