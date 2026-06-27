@@ -17,11 +17,17 @@ run('node', [
   '--posthog',
   '--sentry',
   '--no-install',
-  '--no-git',
+  '--git',
   '--target-dir',
   appDir,
   '--yes',
 ], rootDir)
+
+const branch = readCommand('git', ['branch', '--show-current'], appDir).trim()
+if (branch !== 'main') {
+  console.error(`Expected generated git branch to be main, got ${branch || '(empty)'}.`)
+  process.exit(1)
+}
 
 run('pnpm', ['install', '--ignore-scripts'], appDir)
 copyFileSync(join(appDir, '.env.local.example'), join(appDir, '.env'))
@@ -63,6 +69,24 @@ function run(command, args, cwd, extraEnv = {}) {
   if (result.status !== 0) {
     process.exit(result.status ?? 1)
   }
+}
+
+function readCommand(command, args, cwd, extraEnv = {}) {
+  const result = spawnSync(command, args, {
+    cwd,
+    env: {
+      ...process.env,
+      ...extraEnv,
+    },
+    encoding: 'utf8',
+  })
+
+  if (result.status !== 0) {
+    console.error(result.stderr.trim())
+    process.exit(result.status ?? 1)
+  }
+
+  return result.stdout
 }
 
 function expectFailure(label, command, args, cwd, extraEnv = {}) {
