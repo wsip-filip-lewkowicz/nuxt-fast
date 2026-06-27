@@ -88,6 +88,10 @@ describe('generateProject', () => {
       assert.match(paymentModel, /one-time/)
       assert.match(paymentModel, /mode: 'payment'/)
       assert.match(readme, /team workspaces/)
+      assert.match(readme, /Vercel Deploy Checklist/)
+      assert.match(readme, /stripe listen --forward-to localhost:3000\/api\/stripe\/webhook/)
+      assert.match(readme, /Team mode adds/)
+      assert.match(readme, /Sentry/)
       assert.match(membersPage, /Invite teammates/)
       assert.match(membersPage, /inviteMember/)
       assert.match(acceptInvitationPage, /acceptInvitation/)
@@ -179,10 +183,12 @@ describe('generateProject', () => {
       const projectDir = join(tempDir, 'plain-app')
       const packageJson = await readFile(join(projectDir, 'package.json'), 'utf8')
       const nuxtConfig = await readFile(join(projectDir, 'nuxt.config.ts'), 'utf8')
+      const readme = await readFile(join(projectDir, 'README.md'), 'utf8')
 
       assert.doesNotMatch(packageJson, /posthog-node/)
       assert.doesNotMatch(packageJson, /@sentry\/nuxt/)
       assert.doesNotMatch(nuxtConfig, /@sentry\/nuxt\/module/)
+      assert.match(readme, /PostHog and Sentry were skipped/)
       await assert.rejects(readFile(join(projectDir, '.env.posthog.example'), 'utf8'))
       await assert.rejects(readFile(join(projectDir, '.env.sentry.example'), 'utf8'))
     }

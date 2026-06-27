@@ -66,7 +66,45 @@ function createTemplateContext(options) {
     teamModeLabel: options.teamMode ? 'team workspaces' : 'personal workspaces',
     analyticsSection: options.posthog ? '- PostHog product analytics\n' : '',
     sentrySection: options.sentry ? '- Sentry error tracking\n' : '',
+    observabilitySetup: createObservabilitySetup(options),
+    teamSetup: options.teamMode
+      ? 'Team mode adds `/app/members`, invitation emails, and `/accept-invitation/[id]`. Invite links are generated from `AUTH_TRUSTED_ORIGIN`, so keep that value aligned with your production domain.'
+      : 'Solo mode still stores product and billing data on a personal workspace. You can enable team mode later by adding the Better Auth organization UI routes and invitation email flow.',
   }
+}
+
+function createObservabilitySetup(options) {
+  const sections = []
+
+  if (options.posthog) {
+    sections.push(`### PostHog
+
+Copy \`.env.posthog.example\` values into \`.env\` and your Vercel project settings:
+
+\`\`\`sh
+cat .env.posthog.example >> .env
+\`\`\`
+
+Server-side billing events are captured from checkout and webhook handlers. Client-side analytics can use the public key and host from \`NUXT_PUBLIC_POSTHOG_*\`.`)
+  }
+
+  if (options.sentry) {
+    sections.push(`### Sentry
+
+Copy \`.env.sentry.example\` values into \`.env\` and your Vercel project settings:
+
+\`\`\`sh
+cat .env.sentry.example >> .env
+\`\`\`
+
+The generated app includes client and server Sentry config. Add Sentry release/source-map upload settings when you are ready for production error triage.`)
+  }
+
+  if (!sections.length) {
+    return 'PostHog and Sentry were skipped for this project. Add them later when you need product analytics or error tracking.'
+  }
+
+  return sections.join('\n\n')
 }
 
 async function copyTemplate(sourceDir, targetDir, context) {
