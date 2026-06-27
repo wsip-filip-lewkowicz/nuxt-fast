@@ -1,0 +1,35 @@
+import { readdir } from 'node:fs/promises'
+import { join } from 'node:path'
+import process from 'node:process'
+
+const migrationsDir = join(process.cwd(), 'server/db/migrations')
+const metaDir = join(migrationsDir, 'meta')
+
+const [migrationFiles, metaFiles] = await Promise.all([
+  listFiles(migrationsDir),
+  listFiles(metaDir),
+])
+
+const hasSqlMigration = migrationFiles.some(file => file.endsWith('.sql'))
+const hasJournal = metaFiles.includes('_journal.json')
+
+if (!hasSqlMigration || !hasJournal) {
+  console.error('No Drizzle migrations found.')
+  console.error('Run pnpm db:generate, review server/db/migrations, then run pnpm db:migrate.')
+  process.exit(1)
+}
+
+console.log('Drizzle migrations are present.')
+
+async function listFiles(path) {
+  try {
+    return await readdir(path)
+  }
+  catch (error) {
+    if (error && error.code === 'ENOENT') {
+      return []
+    }
+
+    throw error
+  }
+}

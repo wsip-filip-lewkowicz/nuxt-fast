@@ -80,6 +80,7 @@ Create and apply database migrations:
 
 ```sh
 pnpm db:generate
+pnpm db:migrations:check
 pnpm db:check
 pnpm db:migrate
 ```
@@ -99,10 +100,13 @@ Useful database commands:
 ```sh
 pnpm db:check
 pnpm db:generate
+pnpm db:migrations:check
 pnpm db:migrate
 ```
 
 `pnpm db:check` validates the required env vars and runs `select 1` against `DATABASE_URL`. Run it before migrations when switching Neon branches or changing Vercel env vars.
+
+`pnpm db:migrate` runs `pnpm db:check` and `pnpm db:migrations:check` before applying migrations. If `server/db/migrations` is missing, run `pnpm db:generate` first and review the generated SQL before migrating.
 
 If you add or remove Better Auth plugins:
 
@@ -110,7 +114,8 @@ If you add or remove Better Auth plugins:
 2. Review `server/db/schema.ts`.
 3. Run `pnpm db:generate`.
 4. Review the generated migration.
-5. Run `pnpm db:migrate`.
+5. Run `pnpm db:migrations:check`.
+6. Run `pnpm db:migrate`.
 
 ## Billing
 
