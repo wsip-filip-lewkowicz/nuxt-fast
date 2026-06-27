@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm'
 import { getServerEnv } from '../config/env'
 import { db } from '../db/client'
 import { organization } from '../db/schema'
-import { buildCheckoutSessionParams } from './payment-model'
+import { buildCheckoutSessionParams, normalizeCheckoutReturnPath } from './payment-model'
 import { stripe } from './stripe'
 
 export async function createWorkspaceCheckoutSession(input: {
@@ -29,13 +29,14 @@ export async function createWorkspaceCheckoutSession(input: {
 
   const customerId = workspace.stripeCustomerId ?? await createStripeCustomer(input.organizationId, workspace.name)
   const appUrl = env.AUTH_TRUSTED_ORIGIN
+  const returnPath = normalizeCheckoutReturnPath(input.returnPath ?? '/app')
 
   return stripe.checkout.sessions.create(buildCheckoutSessionParams({
     appUrl,
     customerId,
     organizationId: input.organizationId,
     priceId: env.STRIPE_PRICE_ID,
-    returnPath: input.returnPath ?? '/app',
+    returnPath,
   }))
 }
 

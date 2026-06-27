@@ -5,7 +5,7 @@ import { trackProductEvent } from '../analytics/posthog'
 import { getServerEnv } from '../config/env'
 import { db } from '../db/client'
 import { organization } from '../db/schema'
-import { buildCheckoutSessionParams, paymentModel } from './payment-model'
+import { buildCheckoutSessionParams, normalizeCheckoutReturnPath, paymentModel } from './payment-model'
 import { stripe } from './stripe'
 
 export async function createWorkspaceCheckoutSession(input: {
@@ -31,12 +31,13 @@ export async function createWorkspaceCheckoutSession(input: {
 
   const customerId = workspace.stripeCustomerId ?? await createStripeCustomer(input.organizationId, workspace.name)
   const appUrl = env.AUTH_TRUSTED_ORIGIN
+  const returnPath = normalizeCheckoutReturnPath(input.returnPath ?? '/app')
   const session = await stripe.checkout.sessions.create(buildCheckoutSessionParams({
     appUrl,
     customerId,
     organizationId: input.organizationId,
     priceId: env.STRIPE_PRICE_ID,
-    returnPath: input.returnPath ?? '/app',
+    returnPath,
   }))
 
   trackProductEvent({
@@ -47,7 +48,7 @@ export async function createWorkspaceCheckoutSession(input: {
         checkoutSessionId: session.id,
       }),
       paymentModel,
-      returnPath: input.returnPath ?? '/app',
+      returnPath,
     },
   })
 

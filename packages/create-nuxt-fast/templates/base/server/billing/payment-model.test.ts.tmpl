@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildCheckoutSessionParams, describePaymentModel, paymentModel } from './payment-model'
+import { buildCheckoutSessionParams, describePaymentModel, normalizeCheckoutReturnPath, paymentModel } from './payment-model'
 
 describe('payment model', () => {
   it('builds Stripe checkout params for {{paymentModel}} payments', () => {
@@ -25,5 +25,24 @@ describe('payment model', () => {
       paymentModel: '{{paymentModel}}',
     })
     expect(params.success_url).toBe('https://example.com/app?checkout=success')
+  })
+
+  it('preserves existing query params when building checkout success URLs', () => {
+    const params = buildCheckoutSessionParams({
+      appUrl: 'https://example.com',
+      customerId: 'cus_test',
+      organizationId: 'org_test',
+      priceId: 'price_test',
+      returnPath: '/app/settings?tab=billing',
+    })
+
+    expect(params.success_url).toBe('https://example.com/app/settings?tab=billing&checkout=success')
+  })
+
+  it('normalizes checkout return paths to local app paths', () => {
+    expect(normalizeCheckoutReturnPath('/app/settings?tab=billing')).toBe('/app/settings?tab=billing')
+    expect(normalizeCheckoutReturnPath('https://evil.example/app')).toBe('/app')
+    expect(normalizeCheckoutReturnPath('//evil.example/app')).toBe('/app')
+    expect(normalizeCheckoutReturnPath('not-a-path')).toBe('/app')
   })
 })

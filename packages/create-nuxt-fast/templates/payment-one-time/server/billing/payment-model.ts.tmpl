@@ -27,6 +27,26 @@ export function buildCheckoutSessionParams(input: CheckoutSessionParamsInput): C
         paymentModel,
       },
     },
-    success_url: `${input.appUrl}${input.returnPath}?checkout=success`,
+    success_url: buildCheckoutSuccessUrl(input.appUrl, input.returnPath),
   }
+}
+
+export function normalizeCheckoutReturnPath(returnPath: string) {
+  if (!returnPath.startsWith('/')) {
+    return '/app'
+  }
+
+  const url = new URL(returnPath, 'https://nuxt-fast.local')
+
+  if (url.origin !== 'https://nuxt-fast.local') {
+    return '/app'
+  }
+
+  return `${url.pathname}${url.search}`
+}
+
+function buildCheckoutSuccessUrl(appUrl: string, returnPath: string) {
+  const successUrl = new URL(normalizeCheckoutReturnPath(returnPath), appUrl)
+  successUrl.searchParams.set('checkout', 'success')
+  return successUrl.toString()
 }
