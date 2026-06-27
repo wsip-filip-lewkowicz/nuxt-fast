@@ -1,0 +1,52 @@
+# Nuxt Fast
+
+Indie hacker starter generator for Nuxt products.
+
+Generated apps include:
+
+- Nuxt 4, Nuxt UI, Tailwind CSS 4
+- Neon Postgres with Drizzle
+- Better Auth with personal or team workspace mode
+- Stripe subscription or one-time payment mode
+- Resend and Maizzle for transactional email
+- Vitest, Antfu ESLint, lint-staged, GitHub Actions
+- Optional PostHog and Sentry overlays
+
+## Create A Project
+
+Interactive mode:
+
+```sh
+pnpm create
+```
+
+Non-interactive mode:
+
+```sh
+pnpm create "Client Portal" -- --team --one-time --yes
+```
+
+Direct CLI examples:
+
+```sh
+pnpm --filter create-nuxt-fast start "Client Portal" --team --subscription
+pnpm --filter create-nuxt-fast start --name launch-kit --one-time --solo --no-posthog --yes
+```
+
+## CLI Options
+
+- `--name <name>` sets the app name. Positional names are also supported.
+- `--subscription` or `--one-time` selects the Stripe payment model.
+- `--team`, `--solo`, or `--no-team` selects workspace mode.
+- `--posthog` or `--no-posthog` toggles product analytics.
+- `--sentry` or `--no-sentry` toggles error tracking.
+- `--install` or `--no-install` toggles `pnpm install`.
+- `--git` or `--no-git` toggles `git init`.
+- `--yes` skips prompts and uses defaults plus provided flags.
+
+After generation:
+
+```sh
+cp .env.example .env
+pnpm dev
+```

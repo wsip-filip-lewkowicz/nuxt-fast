@@ -1,0 +1,62 @@
+import { describe, it } from 'node:test'
+import assert from 'node:assert/strict'
+import { parseCliArgs, resolveOptions } from './cli.js'
+
+describe('parseCliArgs', () => {
+  it('parses positional app names and variant flags', () => {
+    const parsed = parseCliArgs([
+      'Client',
+      'Portal',
+      '--team',
+      '--one-time',
+      '--no-posthog',
+      '--sentry',
+    ])
+
+    assert.equal(parsed.options.appName, 'Client Portal')
+    assert.equal(parsed.options.paymentModel, 'one-time')
+    assert.equal(parsed.options.teamMode, true)
+    assert.equal(parsed.options.posthog, false)
+    assert.equal(parsed.options.sentry, true)
+  })
+
+  it('parses named options without adding flag values to the app name', () => {
+    const parsed = parseCliArgs([
+      '--name',
+      'Launch Kit',
+      '--payment-model',
+      'subscription',
+      '--solo',
+      '--no-install',
+      '--no-git',
+      '--yes',
+    ])
+
+    assert.equal(parsed.yes, true)
+    assert.equal(parsed.options.appName, 'Launch Kit')
+    assert.equal(parsed.options.paymentModel, 'subscription')
+    assert.equal(parsed.options.teamMode, false)
+    assert.equal(parsed.options.installDependencies, false)
+    assert.equal(parsed.options.initializeGit, false)
+  })
+
+  it('rejects unknown flags and missing values', () => {
+    assert.throws(() => parseCliArgs(['--database', 'neon']), /Unknown option/)
+    assert.throws(() => parseCliArgs(['--name']), /Missing value/)
+  })
+})
+
+describe('resolveOptions', () => {
+  it('keeps explicit install and git flags in yes mode', async () => {
+    const options = await resolveOptions(parseCliArgs([
+      '--name',
+      'Launch Kit',
+      '--install',
+      '--git',
+      '--yes',
+    ]))
+
+    assert.equal(options.installDependencies, true)
+    assert.equal(options.initializeGit, true)
+  })
+})
