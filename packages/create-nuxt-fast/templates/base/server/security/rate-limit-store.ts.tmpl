@@ -1,0 +1,72 @@
+export interface RateLimitOptions {
+  max: number
+  name: string
+  windowMs: number
+}
+
+export interface RateLimitEntry {
+  count: number
+  resetAt: number
+}
+
+export interface RateLimitResult {
+  allowed: boolean
+  limit: number
+  remaining: number
+  resetAt: number
+}
+
+export function consumeRateLimit(
+  store: Map<string, RateLimitEntry>,
+  key: string,
+  options: RateLimitOptions,
+  now: number,
+): RateLimitResult {
+  const current = store.get(key)
+
+  if (!current || current.resetAt <= now) {
+    const resetAt = now + options.windowMs
+    store.set(key, {
+      count: 1,
+      resetAt,
+    })
+    pruneExpiredBuckets(store, now)
+
+    return {
+      allowed: true,
+      limit: options.max,
+      remaining: options.max - 1,
+      resetAt,
+    }
+  }
+
+  if (current.count >= options.max) {
+    return {
+      allowed: false,
+      limit: options.max,
+      remaining: 0,
+      resetAt: current.resetAt,
+    }
+  }
+
+  current.count += 1
+
+  return {
+    allowed: true,
+    limit: options.max,
+    remaining: Math.max(options.max - current.count, 0),
+    resetAt: current.resetAt,
+  }
+}
+
+function pruneExpiredBuckets(store: Map<string, RateLimitEntry>, now: number) {
+  if (store.size < 1000) {
+    return
+  }
+
+  for (const [key, value] of store.entries()) {
+    if (value.resetAt <= now) {
+      store.delete(key)
+    }
+  }
+}

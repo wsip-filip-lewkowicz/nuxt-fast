@@ -45,12 +45,17 @@ describe('generateProject', () => {
       const readyRoute = await readFile(join(projectDir, 'server/api/ready.get.ts'), 'utf8')
       const projectListRoute = await readFile(join(projectDir, 'server/api/projects/index.get.ts'), 'utf8')
       const rateLimit = await readFile(join(projectDir, 'server/security/rate-limit.ts'), 'utf8')
+      const rateLimitStore = await readFile(join(projectDir, 'server/security/rate-limit-store.ts'), 'utf8')
+      const rateLimitTest = await readFile(join(projectDir, 'server/security/rate-limit.test.ts'), 'utf8')
       const dbClient = await readFile(join(projectDir, 'server/db/client.ts'), 'utf8')
+      const envSchema = await readFile(join(projectDir, 'server/config/schema.ts'), 'utf8')
+      const envTest = await readFile(join(projectDir, 'server/config/env.test.ts'), 'utf8')
       const dbSchema = await readFile(join(projectDir, 'server/db/schema.ts'), 'utf8')
       const drizzleConfig = await readFile(join(projectDir, 'drizzle.config.ts'), 'utf8')
       const nuxtConfig = await readFile(join(projectDir, 'nuxt.config.ts'), 'utf8')
       const vercelConfig = await readFile(join(projectDir, 'vercel.json'), 'utf8')
       const paymentModel = await readFile(join(projectDir, 'server/billing/payment-model.ts'), 'utf8')
+      const paymentModelTest = await readFile(join(projectDir, 'server/billing/payment-model.test.ts'), 'utf8')
       const projectCreateRoute = await readFile(join(projectDir, 'server/api/projects/index.post.ts'), 'utf8')
       const projectGuard = await readFile(join(projectDir, 'server/auth/guards.ts'), 'utf8')
       const meRoute = await readFile(join(projectDir, 'server/api/me.get.ts'), 'utf8')
@@ -88,7 +93,12 @@ describe('generateProject', () => {
       assert.match(readyRoute, /statusCode: 503/)
       assert.match(projectListRoute, /projects\.list/)
       assert.match(rateLimit, /X-RateLimit-Remaining/)
+      assert.match(rateLimit, /rate-limit-store/)
+      assert.match(rateLimitStore, /consumeRateLimit/)
+      assert.match(rateLimitTest, /resets the bucket/)
       assert.match(dbClient, /export const sql/)
+      assert.match(envSchema, /serverEnvSchema/)
+      assert.match(envTest, /requires a strong Better Auth secret/)
       assert.match(projectCreateRoute, /requireActiveEntitlement/)
       assert.match(projectCreateRoute, /projects\.create/)
       assert.match(projectGuard, /requireWorkspaceMembership/)
@@ -116,6 +126,7 @@ describe('generateProject', () => {
       assert.match(vercelConfig, /"buildCommand": "pnpm build"/)
       assert.match(paymentModel, /one-time/)
       assert.match(paymentModel, /mode: 'payment'/)
+      assert.match(paymentModelTest, /builds Stripe checkout params/)
       assert.match(readme, /team workspaces/)
       assert.match(readme, /Vercel Deploy Checklist/)
       assert.match(readme, /pnpm db:check/)
@@ -125,6 +136,7 @@ describe('generateProject', () => {
       assert.match(readme, /Security Baseline/)
       assert.match(readme, /server\/security\/rate-limit\.ts/)
       assert.match(readme, /app\/layouts\/app\.vue/)
+      assert.match(readme, /Generated tests cover/)
       assert.match(readme, /stripe listen --forward-to localhost:3000\/api\/stripe\/webhook/)
       assert.match(readme, /Team mode adds/)
       assert.match(readme, /Sentry/)
@@ -167,9 +179,14 @@ describe('generateProject', () => {
         join(tempDir, 'subscription-app/server/billing/payment-model.ts'),
         'utf8',
       )
+      const paymentModelTest = await readFile(
+        join(tempDir, 'subscription-app/server/billing/payment-model.test.ts'),
+        'utf8',
+      )
 
       assert.match(paymentModel, /mode: 'subscription'/)
       assert.match(paymentModel, /subscription_data/)
+      assert.match(paymentModelTest, /subscription/)
     }
     finally {
       process.chdir(cwd)

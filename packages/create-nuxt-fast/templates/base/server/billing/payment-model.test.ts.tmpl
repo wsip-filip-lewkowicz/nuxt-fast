@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest'
+import { buildCheckoutSessionParams, describePaymentModel, paymentModel } from './payment-model'
+
+describe('payment model', () => {
+  it('builds Stripe checkout params for {{paymentModel}} payments', () => {
+    const params = buildCheckoutSessionParams({
+      appUrl: 'https://example.com',
+      customerId: 'cus_test',
+      organizationId: 'org_test',
+      priceId: 'price_test',
+      returnPath: '/app',
+    })
+
+    expect(paymentModel).toBe('{{paymentModel}}')
+    expect(describePaymentModel()).toContain('Stripe')
+    expect(params.customer).toBe('cus_test')
+    expect(params.line_items).toEqual([
+      {
+        price: 'price_test',
+        quantity: 1,
+      },
+    ])
+    expect(params.metadata).toMatchObject({
+      organizationId: 'org_test',
+      paymentModel: '{{paymentModel}}',
+    })
+    expect(params.success_url).toBe('https://example.com/app?checkout=success')
+  })
+})

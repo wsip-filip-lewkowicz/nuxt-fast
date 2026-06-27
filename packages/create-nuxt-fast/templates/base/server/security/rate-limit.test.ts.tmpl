@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest'
+import { consumeRateLimit } from './rate-limit-store'
+
+describe('consumeRateLimit', () => {
+  it('allows requests until the bucket is full', () => {
+    const store = new Map()
+    const options = {
+      max: 2,
+      name: 'test',
+      windowMs: 1_000,
+    }
+
+    expect(consumeRateLimit(store, 'test:local', options, 1_000)).toMatchObject({
+      allowed: true,
+      remaining: 1,
+    })
+    expect(consumeRateLimit(store, 'test:local', options, 1_100)).toMatchObject({
+      allowed: true,
+      remaining: 0,
+    })
+    expect(consumeRateLimit(store, 'test:local', options, 1_200)).toMatchObject({
+      allowed: false,
+      remaining: 0,
+    })
+  })
+
+  it('resets the bucket after the window expires', () => {
+    const store = new Map()
+    const options = {
+      max: 1,
+      name: 'test',
+      windowMs: 1_000,
+    }
+
+    expect(consumeRateLimit(store, 'test:local', options, 1_000).allowed).toBe(true)
+    expect(consumeRateLimit(store, 'test:local', options, 1_100).allowed).toBe(false)
+    expect(consumeRateLimit(store, 'test:local', options, 2_001).allowed).toBe(true)
+  })
+})
