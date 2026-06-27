@@ -149,6 +149,7 @@ describe('generateProject', () => {
       assert.match(packageJson, /"env:check"/)
       assert.match(packageJson, /"build:ci"/)
       assert.match(packageJson, /\*\.{js,mjs,cjs,ts,vue,json,jsonc,md,yml,yaml}/)
+      assert.match(packageJson, /"@iconify-json\/lucide"/)
       assert.match(packageJson, /"@sentry\/nuxt"/)
       assert.match(nuxtConfig, /@sentry\/nuxt\/module/)
       assert.match(nuxtConfig, /X-Frame-Options/)
