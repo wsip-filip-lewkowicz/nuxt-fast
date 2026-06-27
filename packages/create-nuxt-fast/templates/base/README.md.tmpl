@@ -34,7 +34,37 @@ cp .env.local.example .env
 pnpm env:check
 ```
 
-The dummy database URL is not a real Neon database, so `pnpm db:check` fails fast until you replace `DATABASE_URL`.
+The dummy database URL is not a real Neon database, so this file is only enough for local compile/build smoke. Auth, dashboard data, checkout, and webhooks need real provider values. `pnpm db:check` fails fast until you replace `DATABASE_URL`.
+
+## First 15 Minutes
+
+There are two useful paths after generation:
+
+1. Smoke-test the UI shell and build pipeline:
+
+```sh
+pnpm install
+cp .env.local.example .env
+pnpm env:check
+pnpm dev
+```
+
+2. Test the real auth, workspace, billing, and email flow:
+
+```sh
+cp .env.example .env
+openssl rand -base64 32
+pnpm env:check
+pnpm db:generate
+pnpm db:migrations:check
+pnpm db:check
+pnpm db:migrate
+pnpm email:build
+stripe listen --forward-to localhost:3000/api/stripe/webhook
+pnpm dev
+```
+
+Before running the second path, replace the values in `.env` with a real Neon Postgres URL, Better Auth secret, Stripe keys, Stripe price, Resend key, and verified sender address. Copy the `whsec_...` value from `stripe listen` into `STRIPE_WEBHOOK_SECRET`, then restart `pnpm dev` so the server picks it up.
 
 When you are ready to connect real providers, use `.env.example` as the production/provider-backed template. It intentionally uses `https://your-domain.com` for auth and public app URLs; replace those with the exact production domain you put in Vercel.
 
