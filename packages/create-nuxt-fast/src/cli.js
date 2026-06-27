@@ -1,6 +1,6 @@
 import process from 'node:process'
 import { isAbsolute, relative } from 'node:path'
-import { createInterface } from 'node:readline/promises'
+import { cancel, confirm, isCancel, select, text } from '@clack/prompts'
 import { generateProject } from './generator.js'
 import { defaultOptions, normalizeOptions } from './config.js'
 
@@ -40,38 +40,75 @@ export async function resolveOptions(parsed) {
     })
   }
 
-  const rl = createInterface({
-    input: process.stdin,
-    output: process.stdout,
+  const defaults = {
+    ...defaultOptions,
+    ...parsed.options,
+  }
+
+  const appName = parsed.options.appName ?? await promptValue(text({
+    defaultValue: defaults.appName,
+    message: 'App name',
+    placeholder: defaults.appName,
+  }))
+  const paymentModel = parsed.options.paymentModel ?? await promptValue(select({
+    initialValue: defaults.paymentModel,
+    message: 'Payment model',
+    options: [
+      {
+        hint: 'Recurring Stripe subscriptions',
+        label: 'Subscription',
+        value: 'subscription',
+      },
+      {
+        hint: 'Single Stripe checkout with durable entitlement',
+        label: 'One-time payment',
+        value: 'one-time',
+      },
+    ],
+  }))
+  const teamMode = parsed.options.teamMode ?? (await promptValue(select({
+    initialValue: defaults.teamMode ? 'team' : 'solo',
+    message: 'Workspace mode',
+    options: [
+      {
+        hint: 'Members, invitations, and role-aware team UI',
+        label: 'Team workspaces',
+        value: 'team',
+      },
+      {
+        hint: 'Personal workspace without team management UI',
+        label: 'Solo workspace',
+        value: 'solo',
+      },
+    ],
+  })) === 'team')
+  const posthog = parsed.options.posthog ?? await promptValue(confirm({
+    initialValue: defaults.posthog,
+    message: 'Add product analytics with PostHog?',
+  }))
+  const sentry = parsed.options.sentry ?? await promptValue(confirm({
+    initialValue: defaults.sentry,
+    message: 'Add error tracking with Sentry?',
+  }))
+  const installDependencies = parsed.options.installDependencies ?? await promptValue(confirm({
+    initialValue: defaults.installDependencies,
+    message: 'Install dependencies with pnpm?',
+  }))
+  const initializeGit = parsed.options.initializeGit ?? await promptValue(confirm({
+    initialValue: defaults.initializeGit,
+    message: 'Initialize a git repository?',
+  }))
+
+  return normalizeOptions({
+    ...parsed.options,
+    appName,
+    initializeGit,
+    installDependencies,
+    paymentModel,
+    posthog,
+    sentry,
+    teamMode,
   })
-
-  try {
-    const defaults = {
-      ...defaultOptions,
-      ...parsed.options,
-    }
-
-    const appName = await ask(rl, 'App name', defaults.appName)
-    const paymentModel = await askChoice(rl, 'Payment model', ['subscription', 'one-time'], defaults.paymentModel)
-    const teamMode = await askBoolean(rl, 'Will this product support teams?', defaults.teamMode)
-    const posthog = await askBoolean(rl, 'Add product analytics with PostHog?', defaults.posthog)
-    const sentry = await askBoolean(rl, 'Add error tracking with Sentry?', defaults.sentry)
-    const installDependencies = await askBoolean(rl, 'Install dependencies with pnpm?', defaults.installDependencies)
-    const initializeGit = await askBoolean(rl, 'Initialize a git repository?', defaults.initializeGit)
-
-    return normalizeOptions({
-      appName,
-      paymentModel,
-      teamMode,
-      posthog,
-      sentry,
-      installDependencies,
-      initializeGit,
-    })
-  }
-  finally {
-    rl.close()
-  }
 }
 
 export function getProjectNextSteps(options, targetDir) {
@@ -219,29 +256,10 @@ function readFlagValue(argv, index, flag) {
   return value
 }
 
-async function ask(rl, label, defaultValue) {
-  const answer = await rl.question(`${label} (${defaultValue}): `)
-  return answer.trim() || defaultValue
-}
-
-async function askBoolean(rl, label, defaultValue) {
-  const suffix = defaultValue ? 'Y/n' : 'y/N'
-  const answer = await rl.question(`${label} (${suffix}): `)
-  const value = answer.trim().toLowerCase()
-
-  if (!value) {
-    return defaultValue
-  }
-
-  return ['y', 'yes', 'true', '1'].includes(value)
-}
-
-async function askChoice(rl, label, choices, defaultValue) {
-  const answer = await rl.question(`${label} (${choices.join('/')} | ${defaultValue}): `)
-  const value = answer.trim() || defaultValue
-
-  if (!choices.includes(value)) {
-    throw new Error(`Expected one of ${choices.join(', ')} for ${label}`)
+function promptValue(value) {
+  if (isCancel(value)) {
+    cancel('Project creation cancelled.')
+    process.exit(0)
   }
 
   return value

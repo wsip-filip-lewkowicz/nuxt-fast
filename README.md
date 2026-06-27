@@ -20,6 +20,8 @@ Interactive mode:
 pnpm run create
 ```
 
+Interactive mode uses terminal select/confirm prompts for choices like payment model, workspace mode, analytics, and error tracking. Use arrow keys to switch between subscription and one-time payment.
+
 Non-interactive mode:
 
 ```sh

@@ -12,6 +12,8 @@ From this repository:
 pnpm run create "Client Portal" --team --subscription --yes
 ```
 
+Without `--yes`, the CLI uses terminal select/confirm prompts for choices like payment model, workspace mode, analytics, and error tracking. Use arrow keys to switch between subscription and one-time payment.
+
 Direct package script:
 
 ```sh
