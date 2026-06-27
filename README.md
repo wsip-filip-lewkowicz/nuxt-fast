@@ -33,6 +33,24 @@ pnpm --filter create-nuxt-fast start "Client Portal" --team --subscription
 pnpm --filter create-nuxt-fast start --name launch-kit --one-time --solo --target-dir ./apps/launch-kit --no-posthog --yes
 ```
 
+## Local Playground
+
+Create a disposable generated app inside this repository:
+
+```sh
+pnpm playground:create
+pnpm playground:install
+pnpm playground:dev
+```
+
+The playground is written to `.playground`, copied from `.env.local.example`, and ignored by git. Re-run `pnpm playground:create` after template changes to regenerate it from the current scaffolder source.
+
+You can pass generator variant flags through the create script:
+
+```sh
+pnpm playground:create --one-time --solo --no-posthog --no-sentry
+```
+
 ## CLI Options
 
 - `--name <name>` sets the app name. Positional names are also supported.
