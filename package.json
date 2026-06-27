@@ -3,6 +3,7 @@
   "type": "module",
   "license": "MIT",
   "private": true,
+  "packageManager": "pnpm@11.7.0",
   "scripts": {
     "create": "pnpm --filter create-nuxt-fast start",
     "npm:name-check": "node ./scripts/check-npm-name.mjs",

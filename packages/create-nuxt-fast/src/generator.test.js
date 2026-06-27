@@ -142,6 +142,7 @@ describe('generateProject', () => {
       assert.match(dbSchema, /export const project/)
       assert.match(drizzleConfig, /dialect: 'postgresql'/)
       assert.match(packageJson, /"name": "client-portal"/)
+      assert.match(packageJson, /"packageManager": "pnpm@11\.7\.0"/)
       assert.match(packageJson, /"db:generate"/)
       assert.match(packageJson, /"db:check"/)
       assert.match(packageJson, /"db:migrations:check"/)
