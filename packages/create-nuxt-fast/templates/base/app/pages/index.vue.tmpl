@@ -1,15 +1,32 @@
 <template>
-  <main>
-    <section class="mx-auto grid min-h-[86dvh] max-w-7xl items-center gap-12 px-6 py-16 md:grid-cols-[1.1fr_0.9fr]">
+  <main class="min-h-dvh bg-slate-50 text-slate-950">
+    <header class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+      <NuxtLink to="/" class="text-sm font-semibold text-slate-950">
+        {{appName}}
+      </NuxtLink>
+      <nav class="flex items-center gap-1 text-sm">
+        <UButton to="/pricing" color="neutral" variant="ghost">
+          Pricing
+        </UButton>
+        <UButton to="/sign-in" color="neutral" variant="ghost">
+          Sign in
+        </UButton>
+        <UButton to="/sign-up">
+          Start
+        </UButton>
+      </nav>
+    </header>
+
+    <section class="mx-auto grid max-w-7xl items-center gap-12 px-6 pb-16 pt-10 md:min-h-[calc(100dvh-84px)] md:grid-cols-[1.05fr_0.95fr] md:pb-20">
       <div class="max-w-2xl">
-        <p class="mb-4 text-sm font-medium uppercase tracking-wide text-emerald-700">
-          {{appName}}
+        <p class="text-sm font-medium text-emerald-700">
+          Nuxt, billing, auth, email, analytics
         </p>
-        <h1 class="text-4xl font-semibold tracking-tight text-slate-950 md:text-6xl">
+        <h1 class="mt-5 text-4xl font-semibold tracking-tight text-slate-950 md:text-6xl">
           Launch the first paid version faster.
         </h1>
         <p class="mt-6 max-w-xl text-lg leading-8 text-slate-600">
-          A focused Nuxt product starter with auth, workspace-owned billing, email, analytics, and a small Project domain ready to replace.
+          A focused Nuxt product starter with workspace-owned billing, production env guards, transactional email, and a small Project domain ready to replace.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
           <UButton to="/sign-up" size="lg">
@@ -19,15 +36,49 @@
             View pricing
           </UButton>
         </div>
+        <dl class="mt-10 grid max-w-xl grid-cols-2 gap-5 text-sm sm:grid-cols-4">
+          <div>
+            <dt class="text-slate-500">
+              Auth
+            </dt>
+            <dd class="mt-1 font-medium text-slate-950">
+              Better Auth
+            </dd>
+          </div>
+          <div>
+            <dt class="text-slate-500">
+              Data
+            </dt>
+            <dd class="mt-1 font-medium text-slate-950">
+              Neon + Drizzle
+            </dd>
+          </div>
+          <div>
+            <dt class="text-slate-500">
+              Billing
+            </dt>
+            <dd class="mt-1 font-medium text-slate-950">
+              Stripe {{paymentModel}}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-slate-500">
+              Quality
+            </dt>
+            <dd class="mt-1 font-medium text-slate-950">
+              Vitest + CI
+            </dd>
+          </div>
+        </dl>
       </div>
 
-      <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+      <div class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <div>
             <p class="text-sm font-medium text-slate-500">
-              Active workspace
+              Workspace
             </p>
-            <p class="text-xl font-semibold text-slate-950">
+            <p class="text-lg font-semibold text-slate-950">
               Personal Workspace
             </p>
           </div>
@@ -35,22 +86,52 @@
             Paid
           </UBadge>
         </div>
-        <div class="mt-6 space-y-3">
-          <div class="rounded-md border border-slate-200 p-4">
-            <p class="font-medium">
-              Project example
+        <div class="grid gap-px bg-slate-200 sm:grid-cols-2">
+          <div class="bg-white p-5">
+            <p class="text-sm text-slate-500">
+              Entitlement
             </p>
-            <p class="mt-1 text-sm text-slate-500">
-              Workspace-owned data, entitlement checks, and product events live here.
+            <p class="mt-2 text-2xl font-semibold">
+              Active
+            </p>
+            <p class="mt-2 text-sm leading-6 text-slate-600">
+              Workspace-owned checks are ready for solo and team accounts.
             </p>
           </div>
-          <div class="rounded-md border border-slate-200 p-4">
-            <p class="font-medium">
-              Stripe {{paymentModel}}
+          <div class="bg-white p-5">
+            <p class="text-sm text-slate-500">
+              Checkout mode
             </p>
-            <p class="mt-1 text-sm text-slate-500">
-              Billing is tied to the workspace, including solo accounts.
+            <p class="mt-2 text-2xl font-semibold capitalize">
+              {{paymentModel}}
             </p>
+            <p class="mt-2 text-sm leading-6 text-slate-600">
+              Stripe metadata ties every payment back to a workspace.
+            </p>
+          </div>
+        </div>
+        <div class="space-y-3 p-5">
+          <div class="flex items-start justify-between gap-4 rounded-md bg-slate-50 p-4">
+            <div>
+              <p class="font-medium">
+                Project created
+              </p>
+              <p class="mt-1 text-sm text-slate-500">
+                Replace the example domain without rebuilding auth or billing.
+              </p>
+            </div>
+            <span class="mt-1 h-2.5 w-2.5 rounded-full bg-emerald-500" />
+          </div>
+          <div class="flex items-start justify-between gap-4 rounded-md bg-slate-50 p-4">
+            <div>
+              <p class="font-medium">
+                Production checks
+              </p>
+              <p class="mt-1 text-sm text-slate-500">
+                Env validation, secure cookies, migration guards, and CI smoke are included.
+              </p>
+            </div>
+            <span class="mt-1 h-2.5 w-2.5 rounded-full bg-emerald-500" />
           </div>
         </div>
       </div>

@@ -67,6 +67,7 @@ describe('generateProject', () => {
       const meRoute = await readFile(join(projectDir, 'server/api/me.get.ts'), 'utf8')
       const pricingPage = await readFile(join(projectDir, 'app/pages/pricing.vue'), 'utf8')
       const checkoutComposable = await readFile(join(projectDir, 'app/composables/useCheckout.ts'), 'utf8')
+      const signInPage = await readFile(join(projectDir, 'app/pages/sign-in.vue'), 'utf8')
       const signUpPage = await readFile(join(projectDir, 'app/pages/sign-up.vue'), 'utf8')
       const stripeWebhook = await readFile(join(projectDir, 'server/api/stripe/webhook.post.ts'), 'utf8')
       const readme = await readFile(join(projectDir, 'README.md'), 'utf8')
@@ -122,8 +123,13 @@ describe('generateProject', () => {
       assert.match(meRoute, /listUserWorkspaces/)
       assert.match(meRoute, /getEntitlement/)
       assert.match(pricingPage, /handleCheckout/)
+      assert.match(pricingPage, /Included launch paths/)
+      assert.match(pricingPage, /one time/)
       assert.match(checkoutComposable, /\/api\/billing\/checkout/)
+      assert.match(signInPage, /Continue to your workspace/)
+      assert.match(signInPage, /class="mt-2 w-full"/)
       assert.match(signUpPage, /signUp\.email/)
+      assert.match(signUpPage, /Create the first workspace/)
       assert.match(stripeWebhook, /constructEvent/)
       assert.match(dbSchema, /stripeCustomerId/)
       assert.match(dbSchema, /export const entitlement/)
@@ -220,10 +226,12 @@ describe('generateProject', () => {
         join(tempDir, 'subscription-app/server/billing/payment-model.test.ts'),
         'utf8',
       )
+      const pricingPage = await readFile(join(tempDir, 'subscription-app/app/pages/pricing.vue'), 'utf8')
 
       assert.match(paymentModel, /mode: 'subscription'/)
       assert.match(paymentModel, /subscription_data/)
       assert.match(paymentModelTest, /subscription/)
+      assert.match(pricingPage, /\/ month/)
     }
     finally {
       process.chdir(cwd)

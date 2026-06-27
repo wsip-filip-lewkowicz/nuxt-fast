@@ -64,6 +64,7 @@ function createTemplateContext(options) {
     ...options,
     nuxtModules: options.sentry ? "'@nuxt/ui', '@sentry/nuxt/module'" : "'@nuxt/ui'",
     teamModeLabel: options.teamMode ? 'team workspaces' : 'personal workspaces',
+    paymentCadenceLabel: options.paymentModel === 'subscription' ? '/ month' : 'one time',
     analyticsSection: options.posthog ? '- PostHog product analytics\n' : '',
     sentrySection: options.sentry ? '- Sentry error tracking\n' : '',
     observabilitySetup: createObservabilitySetup(options),
