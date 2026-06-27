@@ -1,8 +1,8 @@
-import { sql } from '../db/client'
+import { pool } from '../db/client'
 
 export default defineEventHandler(async () => {
   try {
-    await sql`select 1 as ok`
+    await pool.query('select 1 as ok')
 
     return {
       checks: {

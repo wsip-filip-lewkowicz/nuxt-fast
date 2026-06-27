@@ -1,0 +1,3 @@
+export function getPersonalWorkspaceName(user: { name?: string | null }) {
+  return user.name ? `${user.name}'s Workspace` : 'Personal Workspace'
+}

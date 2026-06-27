@@ -1,10 +1,17 @@
 import { requireSession } from '../auth/guards'
+import { createPersonalWorkspaceForUser } from '../auth/workspace'
 import { getEntitlement } from '../billing/entitlements'
 import { listUserWorkspaces } from '../workspaces/workspaces'
 
 export default defineEventHandler(async (event) => {
   const session = await requireSession(event)
-  const workspaces = await listUserWorkspaces(session.user.id)
+  let workspaces = await listUserWorkspaces(session.user.id)
+
+  if (!workspaces.length) {
+    await createPersonalWorkspaceForUser(session.user)
+    workspaces = await listUserWorkspaces(session.user.id)
+  }
+
   const activeWorkspace = workspaces[0] ?? null
 
   return {

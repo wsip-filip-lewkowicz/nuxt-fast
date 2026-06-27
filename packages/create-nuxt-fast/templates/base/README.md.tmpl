@@ -129,7 +129,7 @@ pnpm dev
 
 ## Database And Auth
 
-Drizzle owns the database schema in `server/db/schema.ts`. Better Auth uses the Drizzle adapter with the organization plugin, so workspaces are implemented by Better Auth organizations.
+Drizzle owns the database schema in `server/db/schema.ts`. Better Auth uses the Drizzle adapter with the organization plugin, so workspaces are implemented by Better Auth organizations. The server runtime uses the Neon WebSocket driver in `server/db/client.ts` because signup and workspace setup need transaction support.
 
 Useful database commands:
 

@@ -2,22 +2,37 @@ import { eq } from 'drizzle-orm'
 import { nanoid } from 'nanoid'
 import { db } from '../db/client'
 import { member, organization } from '../db/schema'
+import { getPersonalWorkspaceName } from './workspace-names'
 
-export async function createPersonalWorkspaceForUser(user: { id: string, name?: string | null, email: string }) {
+interface WorkspaceUser {
+  email: string
+  id: string
+  name?: string | null
+}
+
+export async function createPersonalWorkspaceForUser(user: WorkspaceUser) {
+  const existingWorkspaceId = await getInitialWorkspaceId(user.id)
+
+  if (existingWorkspaceId) {
+    return existingWorkspaceId
+  }
+
   const organizationId = nanoid()
-  const workspaceName = user.name ? `${user.name}'s Workspace` : 'Personal Workspace'
+  const workspaceName = getPersonalWorkspaceName(user)
 
-  await db.insert(organization).values({
-    id: organizationId,
-    name: workspaceName,
-    slug: `${slugifyWorkspaceName(workspaceName)}-${nanoid(6)}`,
-  })
+  await db.transaction(async (tx) => {
+    await tx.insert(organization).values({
+      id: organizationId,
+      name: workspaceName,
+      slug: `${slugifyWorkspaceName(workspaceName)}-${nanoid(6)}`,
+    })
 
-  await db.insert(member).values({
-    id: nanoid(),
-    organizationId,
-    role: 'owner',
-    userId: user.id,
+    await tx.insert(member).values({
+      id: nanoid(),
+      organizationId,
+      role: 'owner',
+      userId: user.id,
+    })
   })
 
   return organizationId

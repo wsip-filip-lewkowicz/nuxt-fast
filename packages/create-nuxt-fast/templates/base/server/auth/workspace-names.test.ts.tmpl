@@ -1,0 +1,12 @@
+import { describe, expect, it } from 'vitest'
+import { getPersonalWorkspaceName } from './workspace-names'
+
+describe('workspace onboarding', () => {
+  it('names personal workspaces from the user name', () => {
+    expect(getPersonalWorkspaceName({ name: 'Ada Lovelace' })).toBe('Ada Lovelace\'s Workspace')
+  })
+
+  it('falls back when the user name is missing', () => {
+    expect(getPersonalWorkspaceName({ name: null })).toBe('Personal Workspace')
+  })
+})
