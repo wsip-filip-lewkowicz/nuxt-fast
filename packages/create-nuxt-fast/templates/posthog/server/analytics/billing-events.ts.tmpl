@@ -1,0 +1,22 @@
+export const billingAnalyticsEvents = {
+  checkoutStarted: 'billing_checkout_started',
+  paymentCompleted: 'billing_payment_completed',
+  webhookCompleted: 'stripe_webhook_completed',
+  webhookFailed: 'stripe_webhook_failed',
+} as const
+
+export function buildBillingEventProperties(input: {
+  checkoutSessionId?: string | null
+  eventId?: string | null
+  eventType?: string | null
+  paymentIntentId?: string | null
+  subscriptionId?: string | null
+}) {
+  return {
+    checkoutSessionId: input.checkoutSessionId ?? null,
+    eventId: input.eventId ?? null,
+    eventType: input.eventType ?? null,
+    paymentIntentId: input.paymentIntentId ?? null,
+    subscriptionId: input.subscriptionId ?? null,
+  }
+}

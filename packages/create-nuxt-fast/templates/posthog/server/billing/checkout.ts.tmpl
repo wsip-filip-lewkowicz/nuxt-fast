@@ -1,10 +1,11 @@
 import type Stripe from 'stripe'
 import { eq } from 'drizzle-orm'
+import { billingAnalyticsEvents, buildBillingEventProperties } from '../analytics/billing-events'
 import { trackProductEvent } from '../analytics/posthog'
 import { getServerEnv } from '../config/env'
 import { db } from '../db/client'
 import { organization } from '../db/schema'
-import { buildCheckoutSessionParams } from './payment-model'
+import { buildCheckoutSessionParams, paymentModel } from './payment-model'
 import { stripe } from './stripe'
 
 export async function createWorkspaceCheckoutSession(input: {
@@ -40,9 +41,13 @@ export async function createWorkspaceCheckoutSession(input: {
 
   trackProductEvent({
     distinctId: input.organizationId,
-    event: 'checkout_started',
+    event: billingAnalyticsEvents.checkoutStarted,
     properties: {
-      checkoutSessionId: session.id,
+      ...buildBillingEventProperties({
+        checkoutSessionId: session.id,
+      }),
+      paymentModel,
+      returnPath: input.returnPath ?? '/app',
     },
   })
 

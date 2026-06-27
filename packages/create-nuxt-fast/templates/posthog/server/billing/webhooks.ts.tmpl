@@ -1,38 +1,70 @@
 import type Stripe from 'stripe'
+import { billingAnalyticsEvents, buildBillingEventProperties } from '../analytics/billing-events'
 import { trackProductEvent } from '../analytics/posthog'
 import { grantEntitlement } from './entitlements'
+import { paymentModel } from './payment-model'
+import { claimStripeWebhookEvent, completeStripeWebhookEvent, failStripeWebhookEvent } from './webhook-event-log'
+import { buildCheckoutEntitlementGrant } from './webhook-events'
 
 export async function handleStripeEvent(event: Stripe.Event) {
-  if (event.type === 'checkout.session.completed') {
-    await handleCheckoutCompleted(event.data.object)
+  const shouldProcess = await claimStripeWebhookEvent({
+    id: event.id,
+    type: event.type,
+  })
+
+  if (!shouldProcess) {
+    return
+  }
+
+  try {
+    if (event.type === 'checkout.session.completed') {
+      await handleCheckoutCompleted(event.id, event.data.object)
+    }
+
+    await completeStripeWebhookEvent(event.id)
+    trackProductEvent({
+      distinctId: event.id,
+      event: billingAnalyticsEvents.webhookCompleted,
+      properties: buildBillingEventProperties({
+        eventId: event.id,
+        eventType: event.type,
+      }),
+    })
+  }
+  catch (error) {
+    await failStripeWebhookEvent(event.id, error)
+    trackProductEvent({
+      distinctId: event.id,
+      event: billingAnalyticsEvents.webhookFailed,
+      properties: {
+        ...buildBillingEventProperties({
+          eventId: event.id,
+          eventType: event.type,
+        }),
+        error: error instanceof Error ? error.message : String(error),
+      },
+    })
+    throw error
   }
 }
 
-async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
-  const organizationId = session.metadata?.organizationId
+async function handleCheckoutCompleted(eventId: string, session: Stripe.Checkout.Session) {
+  const grant = buildCheckoutEntitlementGrant(session)
 
-  if (!organizationId) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Stripe checkout session is missing organizationId metadata',
-    })
-  }
-
-  await grantEntitlement({
-    organizationId,
-    status: 'active',
-    stripeCheckoutSessionId: session.id,
-    stripePaymentIntentId: session.payment_intent ? String(session.payment_intent) : null,
-    stripeSubscriptionId: session.subscription ? String(session.subscription) : null,
-  })
+  await grantEntitlement(grant)
 
   trackProductEvent({
-    distinctId: organizationId,
-    event: 'payment_completed',
+    distinctId: grant.organizationId,
+    event: billingAnalyticsEvents.paymentCompleted,
     properties: {
-      checkoutSessionId: session.id,
-      paymentIntentId: session.payment_intent ? String(session.payment_intent) : null,
-      subscriptionId: session.subscription ? String(session.subscription) : null,
+      ...buildBillingEventProperties({
+        checkoutSessionId: grant.stripeCheckoutSessionId,
+        eventId,
+        eventType: 'checkout.session.completed',
+        paymentIntentId: grant.stripePaymentIntentId,
+        subscriptionId: grant.stripeSubscriptionId,
+      }),
+      paymentModel,
     },
   })
 }

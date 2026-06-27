@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest'
+import { billingAnalyticsEvents, buildBillingEventProperties } from './billing-events'
+
+describe('billing analytics events', () => {
+  it('uses stable event names for the billing funnel', () => {
+    expect(billingAnalyticsEvents).toMatchObject({
+      checkoutStarted: 'billing_checkout_started',
+      paymentCompleted: 'billing_payment_completed',
+      webhookCompleted: 'stripe_webhook_completed',
+      webhookFailed: 'stripe_webhook_failed',
+    })
+  })
+
+  it('normalizes missing Stripe identifiers to null', () => {
+    expect(buildBillingEventProperties({
+      checkoutSessionId: 'cs_test',
+    })).toEqual({
+      checkoutSessionId: 'cs_test',
+      eventId: null,
+      eventType: null,
+      paymentIntentId: null,
+      subscriptionId: null,
+    })
+  })
+})

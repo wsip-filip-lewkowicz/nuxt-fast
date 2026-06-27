@@ -262,10 +262,24 @@ describe('generateProject', () => {
       const packageJson = JSON.parse(
         await readFile(join(tempDir, 'observed-app/package.json'), 'utf8'),
       )
+      const billingEvents = await readFile(join(tempDir, 'observed-app/server/analytics/billing-events.ts'), 'utf8')
+      const billingEventsTest = await readFile(join(tempDir, 'observed-app/server/analytics/billing-events.test.ts'), 'utf8')
+      const checkout = await readFile(join(tempDir, 'observed-app/server/billing/checkout.ts'), 'utf8')
+      const readme = await readFile(join(tempDir, 'observed-app/README.md'), 'utf8')
+      const webhooks = await readFile(join(tempDir, 'observed-app/server/billing/webhooks.ts'), 'utf8')
+      const sentryWebhookRoute = await readFile(join(tempDir, 'observed-app/server/api/stripe/webhook.post.ts'), 'utf8')
 
       assert.equal(packageJson.dependencies['@sentry/nuxt'].startsWith('^10.'), true)
       assert.equal(packageJson.dependencies['posthog-node'].startsWith('^5.'), true)
       assert.equal(packageJson.dependencies.nuxt.startsWith('^4.'), true)
+      assert.match(billingEvents, /billing_checkout_started/)
+      assert.match(billingEventsTest, /normalizes missing Stripe identifiers/)
+      assert.match(checkout, /billingAnalyticsEvents\.checkoutStarted/)
+      assert.match(webhooks, /claimStripeWebhookEvent/)
+      assert.match(webhooks, /billingAnalyticsEvents\.webhookFailed/)
+      assert.match(readme, /billing_checkout_started/)
+      assert.match(readme, /Stripe webhook failures include route and event context/)
+      assert.match(sentryWebhookRoute, /stripeEventId/)
     }
     finally {
       process.chdir(cwd)

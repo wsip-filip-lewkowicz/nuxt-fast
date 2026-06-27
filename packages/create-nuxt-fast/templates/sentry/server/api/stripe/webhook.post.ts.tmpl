@@ -6,6 +6,8 @@ import { captureServerError } from '../../observability/sentry'
 export default defineEventHandler(async (event) => {
   const env = getServerEnv()
   const signature = getHeader(event, 'stripe-signature')
+  let stripeEventId: string | undefined
+  let stripeEventType: string | undefined
 
   if (!signature) {
     throw createError({
@@ -25,11 +27,15 @@ export default defineEventHandler(async (event) => {
 
   try {
     const stripeEvent = stripe.webhooks.constructEvent(rawBody, signature, env.STRIPE_WEBHOOK_SECRET)
+    stripeEventId = stripeEvent.id
+    stripeEventType = stripeEvent.type
     await handleStripeEvent(stripeEvent)
   }
   catch (error) {
     captureServerError(error, {
       route: '/api/stripe/webhook',
+      stripeEventId,
+      stripeEventType,
     })
 
     throw error

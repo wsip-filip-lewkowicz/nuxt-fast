@@ -100,7 +100,14 @@ Copy \`.env.posthog.example\` values into \`.env\` and your Vercel project setti
 cat .env.posthog.example >> .env
 \`\`\`
 
-Server-side billing events are captured from checkout and webhook handlers. Client-side analytics can use the public key and host from \`NUXT_PUBLIC_POSTHOG_*\`.`)
+Server-side billing events are captured from checkout and webhook handlers:
+
+- \`billing_checkout_started\`,
+- \`billing_payment_completed\`,
+- \`stripe_webhook_completed\`,
+- \`stripe_webhook_failed\`.
+
+Client-side analytics can use the public key and host from \`NUXT_PUBLIC_POSTHOG_*\`.`)
   }
 
   if (options.sentry) {
@@ -112,7 +119,7 @@ Copy \`.env.sentry.example\` values into \`.env\` and your Vercel project settin
 cat .env.sentry.example >> .env
 \`\`\`
 
-The generated app includes client and server Sentry config. Add Sentry release/source-map upload settings when you are ready for production error triage.`)
+The generated app includes client and server Sentry config. Stripe webhook failures include route and event context when the event signature was valid. Add Sentry release/source-map upload settings when you are ready for production error triage.`)
   }
 
   if (!sections.length) {
