@@ -27,6 +27,7 @@ const createErrorMessage = ref('')
 const loadErrorMessage = ref('')
 const loadingProjects = ref(false)
 const projects = ref<ProjectListItem[]>([])
+const route = useRoute()
 const { checkoutError, checkoutLoading, startCheckout } = useCheckout()
 
 const { data: me, error: meError } = await useFetch<{
@@ -38,6 +39,7 @@ const { data: me, error: meError } = await useFetch<{
 const activeWorkspace = computed(() => me.value?.activeWorkspace ?? null)
 const entitlement = computed(() => me.value?.entitlement ?? null)
 const hasActiveEntitlement = computed(() => entitlement.value?.status === 'active')
+const checkoutMessage = computed(() => route.query.checkout === 'success' ? 'Checkout completed. Your workspace access is being refreshed.' : '')
 
 async function loadProjects() {
   if (!activeWorkspace.value) {
@@ -96,6 +98,12 @@ async function handleCheckout() {
 
   await startCheckout(activeWorkspace.value.id, '/app')
 }
+
+onMounted(() => {
+  if (hasActiveEntitlement.value) {
+    void loadProjects()
+  }
+})
 </script>
 
 <template>
@@ -136,6 +144,10 @@ async function handleCheckout() {
     </section>
 
     <section v-else class="mt-8 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+      <section v-if="checkoutMessage" class="rounded-lg border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-900 lg:col-span-2">
+        {{ checkoutMessage }}
+      </section>
+
       <section v-if="!hasActiveEntitlement" class="rounded-lg border border-amber-200 bg-amber-50 p-5 lg:col-span-2">
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
@@ -178,7 +190,7 @@ async function handleCheckout() {
         <UButton class="mt-5" type="submit" :disabled="!projectName || !hasActiveEntitlement">
           New project
         </UButton>
-        <UButton class="mt-5 ml-2" type="button" color="neutral" variant="outline" :disabled="!hasActiveEntitlement" @click="loadProjects">
+        <UButton class="mt-5 ml-2" type="button" color="neutral" variant="outline" :disabled="!hasActiveEntitlement || loadingProjects" @click="loadProjects">
           Load projects
         </UButton>
       </form>
