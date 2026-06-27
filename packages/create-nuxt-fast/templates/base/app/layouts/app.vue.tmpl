@@ -55,6 +55,13 @@ async function handleSignOut() {
           >
             Billing
           </NuxtLink>
+          <NuxtLink
+            to="/app/settings"
+            class="rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
+            exact-active-class="bg-slate-950 text-white hover:bg-slate-950 hover:text-white"
+          >
+            Settings
+          </NuxtLink>
 {{teamNavigationItem}}
           <UButton color="neutral" variant="outline" size="sm" :loading="signingOut" @click="handleSignOut">
             Sign out

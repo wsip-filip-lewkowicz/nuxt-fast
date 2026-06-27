@@ -76,6 +76,12 @@ function createTemplateContext(options) {
             Members
           </NuxtLink>`
       : '',
+    teamSettingsLink: options.teamMode
+      ? `
+        <UButton to="/app/members" class="mt-6" color="neutral" variant="outline">
+          Manage members
+        </UButton>`
+      : '',
     teamSetup: options.teamMode
       ? 'Team mode adds `/app/members`, invitation emails, and `/accept-invitation/[id]`. Invite links are generated from `AUTH_TRUSTED_ORIGIN`, so keep that value aligned with your production domain.'
       : 'Solo mode still stores product and billing data on a personal workspace. You can enable team mode later by adding the Better Auth organization UI routes and invitation email flow.',

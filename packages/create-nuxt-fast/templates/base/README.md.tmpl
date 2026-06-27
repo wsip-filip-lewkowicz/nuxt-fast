@@ -178,11 +178,12 @@ The generated app includes:
 - `/sign-up`
 - `/sign-in`
 - `/app`
+- `/app/settings`
 - `/pricing`
 
 Better Auth creates the user session, and the server creates a personal workspace after signup. `/api/me` returns the active workspace, entitlement summary, and session used by the dashboard.
 
-Authenticated product screens use `app/layouts/app.vue`. Add product navigation there when your app grows beyond the generated Project example.
+Authenticated product screens use `app/layouts/app.vue`. `/app/settings` shows the active workspace, current role, and billing state. Add product navigation there when your app grows beyond the generated Project example.
 
 ## Email
 
