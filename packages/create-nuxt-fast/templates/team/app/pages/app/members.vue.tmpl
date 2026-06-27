@@ -23,9 +23,14 @@ const { data: me } = await useFetch<{
 }>('/api/me')
 
 const activeWorkspace = computed(() => me.value?.activeWorkspace ?? null)
+const canInviteMembers = computed(() => activeWorkspace.value?.role === 'owner' || activeWorkspace.value?.role === 'admin')
 
 async function inviteMember() {
   if (!activeWorkspace.value) {
+    return
+  }
+
+  if (!canInviteMembers.value) {
     return
   }
 
@@ -90,22 +95,26 @@ async function inviteMember() {
           </p>
         </div>
         <UBadge color="neutral" variant="soft">
-          Better Auth organization
+          {{ canInviteMembers ? 'Can invite members' : 'Read-only access' }}
         </UBadge>
       </div>
+
+      <p v-if="!canInviteMembers" class="mt-5 rounded-md bg-slate-50 p-4 text-sm text-slate-600">
+        Ask an owner or admin to invite teammates into this workspace.
+      </p>
 
       <div class="mt-6 grid max-w-3xl gap-4 md:grid-cols-[1fr_180px]">
         <div>
           <label for="invite-email" class="block text-sm font-medium">
             Email
           </label>
-          <UInput id="invite-email" v-model="inviteEmail" class="mt-2 w-full" type="email" autocomplete="email" placeholder="teammate@example.com" />
+          <UInput id="invite-email" v-model="inviteEmail" class="mt-2 w-full" type="email" autocomplete="email" placeholder="teammate@example.com" :disabled="!canInviteMembers" />
         </div>
         <div>
           <label for="invite-role" class="block text-sm font-medium">
             Role
           </label>
-          <select id="invite-role" v-model="inviteRole" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm">
+          <select id="invite-role" v-model="inviteRole" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm disabled:bg-slate-100 disabled:text-slate-500" :disabled="!canInviteMembers">
             <option value="member">
               Member
             </option>
@@ -123,7 +132,7 @@ async function inviteMember() {
         {{ inviteMessage }}
       </p>
 
-      <UButton class="mt-5" type="submit" :disabled="!inviteEmail" :loading="invitePending">
+      <UButton class="mt-5" type="submit" :disabled="!inviteEmail || !canInviteMembers" :loading="invitePending">
         Send invitation
       </UButton>
     </form>
