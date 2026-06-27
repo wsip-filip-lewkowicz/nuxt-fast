@@ -55,3 +55,11 @@ _Avoid_: starter, template, output
 **Project**:
 The minimal example product resource included in a generated project to demonstrate workspace-owned data and paid feature access.
 _Avoid_: todo, resource, sample item
+
+**Workspace Settings**:
+The self-service authenticated area where a workspace member can inspect workspace identity, role, and billing state.
+_Avoid_: admin panel, control plane, organization admin
+
+**Platform Admin**:
+A separate operator area for product owner support tasks such as global user administration, impersonation, banning, and cross-workspace operations.
+_Avoid_: workspace settings, member settings, product dashboard
