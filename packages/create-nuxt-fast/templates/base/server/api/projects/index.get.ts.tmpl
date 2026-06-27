@@ -1,0 +1,20 @@
+import { requireActiveEntitlement, requireWorkspaceMembership } from '../../auth/guards'
+import { listProjects } from '../../projects/projects'
+
+export default defineEventHandler(async (event) => {
+  const query = getQuery<{ organizationId?: string }>(event)
+
+  if (!query.organizationId) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'organizationId is required',
+    })
+  }
+
+  await requireWorkspaceMembership(event, query.organizationId)
+  await requireActiveEntitlement(query.organizationId)
+
+  return {
+    projects: await listProjects(query.organizationId),
+  }
+})

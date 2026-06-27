@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest'
+import { createProjectInput } from './input'
+
+describe('createProjectInput', () => {
+  it('accepts a valid workspace project payload', () => {
+    expect(createProjectInput.parse({
+      name: 'Launch Plan',
+      organizationId: 'workspace_123',
+    })).toEqual({
+      name: 'Launch Plan',
+      organizationId: 'workspace_123',
+    })
+  })
+
+  it('rejects empty project names', () => {
+    expect(() => createProjectInput.parse({
+      name: '   ',
+      organizationId: 'workspace_123',
+    })).toThrow()
+  })
+})

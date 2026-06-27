@@ -1,0 +1,48 @@
+import type { CreateProjectInput } from './input'
+import { and, desc, eq } from 'drizzle-orm'
+import { nanoid } from 'nanoid'
+import { db } from '../db/client'
+import { project } from '../db/schema'
+
+export async function listProjects(organizationId: string) {
+  return db
+    .select({
+      createdAt: project.createdAt,
+      id: project.id,
+      name: project.name,
+    })
+    .from(project)
+    .where(eq(project.organizationId, organizationId))
+    .orderBy(desc(project.createdAt))
+}
+
+export async function createProject(input: CreateProjectInput) {
+  const id = nanoid()
+  const [created] = await db
+    .insert(project)
+    .values({
+      id,
+      name: input.name,
+      organizationId: input.organizationId,
+    })
+    .returning({
+      createdAt: project.createdAt,
+      id: project.id,
+      name: project.name,
+    })
+
+  return created
+}
+
+export async function projectBelongsToWorkspace(projectId: string, organizationId: string) {
+  const [row] = await db
+    .select({ id: project.id })
+    .from(project)
+    .where(and(
+      eq(project.id, projectId),
+      eq(project.organizationId, organizationId),
+    ))
+    .limit(1)
+
+  return Boolean(row)
+}

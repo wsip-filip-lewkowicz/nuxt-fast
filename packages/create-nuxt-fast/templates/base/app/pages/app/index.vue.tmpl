@@ -1,3 +1,60 @@
+<script setup lang="ts">
+interface ProjectListItem {
+  createdAt: string
+  id: string
+  name: string
+}
+
+const organizationId = ref('')
+const projectName = ref('')
+const createErrorMessage = ref('')
+const loadErrorMessage = ref('')
+const loadingProjects = ref(false)
+const projects = ref<ProjectListItem[]>([])
+
+async function loadProjects() {
+  loadErrorMessage.value = ''
+  loadingProjects.value = true
+
+  try {
+    const response = await $fetch<{ projects: ProjectListItem[] }>('/api/projects', {
+      query: {
+        organizationId: organizationId.value,
+      },
+    })
+
+    projects.value = response.projects
+  }
+  catch {
+    projects.value = []
+    loadErrorMessage.value = 'Active entitlement is required before projects can be loaded.'
+  }
+  finally {
+    loadingProjects.value = false
+  }
+}
+
+async function createProject() {
+  createErrorMessage.value = ''
+
+  try {
+    await $fetch('/api/projects', {
+      body: {
+        name: projectName.value,
+        organizationId: organizationId.value,
+      },
+      method: 'POST',
+    })
+
+    projectName.value = ''
+    await loadProjects()
+  }
+  catch (error) {
+    createErrorMessage.value = error instanceof Error ? error.message : 'Project creation failed'
+  }
+}
+</script>
+
 <template>
   <main class="mx-auto max-w-6xl px-6 py-10">
     <div class="flex flex-col gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-end md:justify-between">
@@ -9,46 +66,72 @@
           Projects
         </h1>
       </div>
-      <UButton>
-        New project
-      </UButton>
     </div>
 
-    <section class="mt-8 rounded-lg border border-slate-200 bg-white">
-      <div class="border-b border-slate-200 p-5">
+    <section class="mt-8 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+      <form class="rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="createProject">
         <h2 class="font-semibold">
-          Example Project
+          Create a project
         </h2>
         <p class="mt-1 text-sm text-slate-500">
-          Replace this domain with the first real product object.
+          This form calls a paid API route gated by workspace membership and entitlement.
         </p>
-      </div>
-      <div class="grid divide-y divide-slate-200 md:grid-cols-3 md:divide-x md:divide-y-0">
-        <div class="p-5">
-          <p class="text-sm text-slate-500">
-            Payment model
-          </p>
-          <p class="mt-1 font-medium">
-            {{paymentModel}}
+
+        <label class="mt-5 block text-sm font-medium">
+          Workspace ID
+          <UInput v-model="organizationId" class="mt-2" placeholder="organization_id" />
+        </label>
+
+        <label class="mt-4 block text-sm font-medium">
+          Project name
+          <UInput v-model="projectName" class="mt-2" placeholder="Launch Plan" />
+        </label>
+
+        <p v-if="createErrorMessage" class="mt-3 text-sm text-red-600">
+          {{ createErrorMessage }}
+        </p>
+
+        <UButton class="mt-5" type="submit" :disabled="!organizationId || !projectName">
+          New project
+        </UButton>
+        <UButton class="mt-5 ml-2" type="button" color="neutral" variant="outline" :disabled="!organizationId" @click="loadProjects">
+          Load projects
+        </UButton>
+      </form>
+
+      <section class="rounded-lg border border-slate-200 bg-white">
+        <div class="border-b border-slate-200 p-5">
+          <h2 class="font-semibold">
+            Workspace projects
+          </h2>
+          <p class="mt-1 text-sm text-slate-500">
+            Replace this domain with the first real product object.
           </p>
         </div>
-        <div class="p-5">
-          <p class="text-sm text-slate-500">
-            Account mode
-          </p>
-          <p class="mt-1 font-medium">
-            {{teamModeLabel}}
-          </p>
+
+        <div v-if="!organizationId" class="p-5 text-sm text-slate-500">
+          Enter a workspace ID to load projects.
         </div>
-        <div class="p-5">
-          <p class="text-sm text-slate-500">
-            Entitlement
-          </p>
-          <p class="mt-1 font-medium">
-            Active
-          </p>
+        <div v-else-if="loadingProjects" class="p-5 text-sm text-slate-500">
+          Loading projects...
         </div>
-      </div>
+        <div v-else-if="loadErrorMessage" class="p-5 text-sm text-slate-500">
+          {{ loadErrorMessage }}
+        </div>
+        <div v-else-if="!projects.length" class="p-5 text-sm text-slate-500">
+          No projects yet.
+        </div>
+        <ul v-else class="divide-y divide-slate-200">
+          <li v-for="project in projects" :key="project.id" class="p-5">
+            <p class="font-medium">
+              {{ project.name }}
+            </p>
+            <p class="mt-1 text-sm text-slate-500">
+              {{ project.id }}
+            </p>
+          </li>
+        </ul>
+      </section>
     </section>
   </main>
 </template>

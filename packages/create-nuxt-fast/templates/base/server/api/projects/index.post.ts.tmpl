@@ -1,0 +1,15 @@
+import { requireActiveEntitlement, requireWorkspaceMembership } from '../../auth/guards'
+import { createProjectInput } from '../../projects/input'
+import { createProject } from '../../projects/projects'
+
+export default defineEventHandler(async (event) => {
+  const body = await readBody(event)
+  const input = createProjectInput.parse(body)
+
+  await requireWorkspaceMembership(event, input.organizationId)
+  await requireActiveEntitlement(input.organizationId)
+
+  return {
+    project: await createProject(input),
+  }
+})
