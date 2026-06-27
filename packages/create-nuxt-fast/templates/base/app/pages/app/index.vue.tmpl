@@ -1,25 +1,45 @@
 <script setup lang="ts">
+definePageMeta({
+  middleware: 'auth',
+})
+
 interface ProjectListItem {
   createdAt: string
   id: string
   name: string
 }
 
-const organizationId = ref('')
+interface WorkspaceSummary {
+  id: string
+  name: string
+  role: string
+}
+
 const projectName = ref('')
 const createErrorMessage = ref('')
 const loadErrorMessage = ref('')
 const loadingProjects = ref(false)
 const projects = ref<ProjectListItem[]>([])
 
+const { data: me, error: meError } = await useFetch<{
+  activeWorkspace: WorkspaceSummary | null
+  workspaces: WorkspaceSummary[]
+}>('/api/me')
+
+const activeWorkspace = computed(() => me.value?.activeWorkspace ?? null)
+
 async function loadProjects() {
+  if (!activeWorkspace.value) {
+    return
+  }
+
   loadErrorMessage.value = ''
   loadingProjects.value = true
 
   try {
     const response = await $fetch<{ projects: ProjectListItem[] }>('/api/projects', {
       query: {
-        organizationId: organizationId.value,
+        organizationId: activeWorkspace.value.id,
       },
     })
 
@@ -35,13 +55,17 @@ async function loadProjects() {
 }
 
 async function createProject() {
+  if (!activeWorkspace.value) {
+    return
+  }
+
   createErrorMessage.value = ''
 
   try {
     await $fetch('/api/projects', {
       body: {
         name: projectName.value,
-        organizationId: organizationId.value,
+        organizationId: activeWorkspace.value.id,
       },
       method: 'POST',
     })
@@ -66,23 +90,42 @@ async function createProject() {
           Projects
         </h1>
       </div>
+      <UButton to="/pricing" color="neutral" variant="outline">
+        Billing
+      </UButton>
     </div>
 
-    <section class="mt-8 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+    <section v-if="meError" class="mt-8 rounded-lg border border-slate-200 bg-white p-5">
+      <h2 class="font-semibold">
+        Sign in required
+      </h2>
+      <p class="mt-2 text-sm text-slate-500">
+        Sign in to access your workspace dashboard.
+      </p>
+      <UButton to="/sign-in" class="mt-5">
+        Sign in
+      </UButton>
+    </section>
+
+    <section v-else-if="!activeWorkspace" class="mt-8 rounded-lg border border-slate-200 bg-white p-5">
+      <h2 class="font-semibold">
+        Workspace setup is still running
+      </h2>
+      <p class="mt-2 text-sm text-slate-500">
+        Your personal workspace is created after sign up. Refresh this page if it does not appear.
+      </p>
+    </section>
+
+    <section v-else class="mt-8 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
       <form class="rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="createProject">
         <h2 class="font-semibold">
           Create a project
         </h2>
         <p class="mt-1 text-sm text-slate-500">
-          This form calls a paid API route gated by workspace membership and entitlement.
+          {{ activeWorkspace.name }} · {{ activeWorkspace.role }}
         </p>
 
         <label class="mt-5 block text-sm font-medium">
-          Workspace ID
-          <UInput v-model="organizationId" class="mt-2" placeholder="organization_id" />
-        </label>
-
-        <label class="mt-4 block text-sm font-medium">
           Project name
           <UInput v-model="projectName" class="mt-2" placeholder="Launch Plan" />
         </label>
@@ -91,10 +134,10 @@ async function createProject() {
           {{ createErrorMessage }}
         </p>
 
-        <UButton class="mt-5" type="submit" :disabled="!organizationId || !projectName">
+        <UButton class="mt-5" type="submit" :disabled="!projectName">
           New project
         </UButton>
-        <UButton class="mt-5 ml-2" type="button" color="neutral" variant="outline" :disabled="!organizationId" @click="loadProjects">
+        <UButton class="mt-5 ml-2" type="button" color="neutral" variant="outline" @click="loadProjects">
           Load projects
         </UButton>
       </form>
@@ -105,14 +148,11 @@ async function createProject() {
             Workspace projects
           </h2>
           <p class="mt-1 text-sm text-slate-500">
-            Replace this domain with the first real product object.
+            This list is gated by membership and entitlement.
           </p>
         </div>
 
-        <div v-if="!organizationId" class="p-5 text-sm text-slate-500">
-          Enter a workspace ID to load projects.
-        </div>
-        <div v-else-if="loadingProjects" class="p-5 text-sm text-slate-500">
+        <div v-if="loadingProjects" class="p-5 text-sm text-slate-500">
           Loading projects...
         </div>
         <div v-else-if="loadErrorMessage" class="p-5 text-sm text-slate-500">

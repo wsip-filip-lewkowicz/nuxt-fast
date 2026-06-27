@@ -40,6 +40,10 @@ Stripe checkout starts at `server/api/billing/checkout.post.ts`. Configure a Str
 
 The example Project domain is wired through `server/api/projects`. Both list and create routes require a valid Better Auth session, workspace membership, and an active workspace entitlement. Use this as the pattern for your first paid product feature.
 
+## Auth and Onboarding
+
+The generated app includes `/sign-up`, `/sign-in`, and a protected `/app` dashboard. Better Auth creates the user session, and the server creates a personal workspace after signup; `/api/me` returns the active workspace summary used by the dashboard.
+
 ## Email
 
 Resend sends transactional emails from `server/email/resend.ts`. Maizzle source templates live in `emails/source`; run `pnpm email:build` after editing them to refresh generated HTML modules under `server/emails/generated`.

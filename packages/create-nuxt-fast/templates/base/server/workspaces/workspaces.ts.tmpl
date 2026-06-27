@@ -1,0 +1,15 @@
+import { eq } from 'drizzle-orm'
+import { db } from '../db/client'
+import { member, organization } from '../db/schema'
+
+export async function listUserWorkspaces(userId: string) {
+  return db
+    .select({
+      id: organization.id,
+      name: organization.name,
+      role: member.role,
+    })
+    .from(member)
+    .innerJoin(organization, eq(member.organizationId, organization.id))
+    .where(eq(member.userId, userId))
+}
