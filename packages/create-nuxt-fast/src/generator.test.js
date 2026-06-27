@@ -64,6 +64,8 @@ describe('generateProject', () => {
       const signUpPage = await readFile(join(projectDir, 'app/pages/sign-up.vue'), 'utf8')
       const stripeWebhook = await readFile(join(projectDir, 'server/api/stripe/webhook.post.ts'), 'utf8')
       const readme = await readFile(join(projectDir, 'README.md'), 'utf8')
+      const gitignore = await readFile(join(projectDir, '.gitignore'), 'utf8')
+      const localEnvExample = await readFile(join(projectDir, '.env.local.example'), 'utf8')
       const membersPage = await readFile(join(projectDir, 'app/pages/app/members.vue'), 'utf8')
       const acceptInvitationPage = await readFile(
         join(projectDir, 'app/pages/accept-invitation/[id].vue'),
@@ -137,7 +139,11 @@ describe('generateProject', () => {
       assert.match(readme, /server\/security\/rate-limit\.ts/)
       assert.match(readme, /app\/layouts\/app\.vue/)
       assert.match(readme, /Generated tests cover/)
+      assert.match(readme, /\.env\.local\.example/)
       assert.match(readme, /stripe listen --forward-to localhost:3000\/api\/stripe\/webhook/)
+      assert.match(gitignore, /!\.env\.local\.example/)
+      assert.match(localEnvExample, /sk_test_local_dummy/)
+      assert.match(localEnvExample, /pnpm db:check/)
       assert.match(readme, /Team mode adds/)
       assert.match(readme, /Sentry/)
       assert.match(membersPage, /Invite teammates/)
@@ -153,6 +159,7 @@ describe('generateProject', () => {
       assert.match(maizzleSource, /%%INVITE_URL%%/)
       assert.match(generatedEmail, /%%WORKSPACE_NAME%%/)
       assert.match(sentryExample, /SENTRY_DSN/)
+      assert.match(envCheckScript, /process\.loadEnvFile/)
       assert.match(envCheckScript, /select 1 as ok/)
       assert.match(ciEnvScript, /sk_test_ci_dummy/)
       assert.match(ciWorkflow, /pnpm build:ci/)
