@@ -48,6 +48,7 @@ pnpm --filter create-nuxt-fast start --name launch-kit --one-time --solo --targe
 After generation:
 
 ```sh
+cd client-portal
 cp .env.local.example .env
 pnpm env:check
 pnpm dev

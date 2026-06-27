@@ -27,6 +27,7 @@ pnpm create nuxt-fast@latest
 First local run in a generated app:
 
 ```sh
+cd client-portal
 cp .env.local.example .env
 pnpm env:check
 pnpm dev

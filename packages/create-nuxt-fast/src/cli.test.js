@@ -72,7 +72,8 @@ describe('resolveOptions', () => {
 
 describe('getProjectNextSteps', () => {
   it('starts generated projects from the local smoke-test env example', () => {
-    assert.deepEqual(getProjectNextSteps({ installDependencies: true }), [
+    assert.deepEqual(getProjectNextSteps({ installDependencies: true }, '/tmp/client-portal'), [
+      'cd /tmp/client-portal',
       'cp .env.local.example .env',
       'pnpm env:check',
       'pnpm dev',
@@ -80,11 +81,16 @@ describe('getProjectNextSteps', () => {
   })
 
   it('includes install when dependencies were skipped', () => {
-    assert.deepEqual(getProjectNextSteps({ installDependencies: false }), [
+    assert.deepEqual(getProjectNextSteps({ installDependencies: false }, '/tmp/client-portal'), [
+      'cd /tmp/client-portal',
       'pnpm install',
       'cp .env.local.example .env',
       'pnpm env:check',
       'pnpm dev',
     ])
+  })
+
+  it('quotes next-step directories with shell-sensitive characters', () => {
+    assert.equal(getProjectNextSteps({ installDependencies: true }, '/tmp/client portal')[0], 'cd \'/tmp/client portal\'')
   })
 })

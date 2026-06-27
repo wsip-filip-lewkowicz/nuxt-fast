@@ -1,4 +1,5 @@
 import process from 'node:process'
+import { isAbsolute, relative } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { generateProject } from './generator.js'
 import { defaultOptions, normalizeOptions } from './config.js'
@@ -19,7 +20,7 @@ export async function run(argv = process.argv.slice(2)) {
     printProjectSummary(options)
     console.log('\nNext steps:')
 
-    for (const step of getProjectNextSteps(options)) {
+    for (const step of getProjectNextSteps(options, result.targetDir)) {
       console.log(`  ${step}`)
     }
   }
@@ -73,13 +74,29 @@ export async function resolveOptions(parsed) {
   }
 }
 
-export function getProjectNextSteps(options) {
+export function getProjectNextSteps(options, targetDir) {
   return [
+    ...(targetDir ? [`cd ${quoteShellArg(formatTargetDir(targetDir))}`] : []),
     ...(!options.installDependencies ? ['pnpm install'] : []),
     'cp .env.local.example .env',
     'pnpm env:check',
     'pnpm dev',
   ]
+}
+
+function formatTargetDir(targetDir) {
+  if (!isAbsolute(targetDir)) {
+    return targetDir
+  }
+
+  const relativeTargetDir = relative(process.cwd(), targetDir)
+  return relativeTargetDir && !relativeTargetDir.startsWith('..') ? relativeTargetDir : targetDir
+}
+
+function quoteShellArg(value) {
+  return /^[A-Za-z0-9_./:@%+=,-]+$/.test(value)
+    ? value
+    : `'${value.replaceAll('\'', '\'\\\'\'')}'`
 }
 
 export function parseCliArgs(argv) {
