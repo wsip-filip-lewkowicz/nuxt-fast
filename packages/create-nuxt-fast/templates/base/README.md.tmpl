@@ -34,7 +34,7 @@ pnpm env:check
 
 The dummy database URL is not a real Neon database, so `pnpm db:check` still requires replacing `DATABASE_URL`.
 
-When you are ready to connect real providers, use `.env.example` as the production-shaped template and replace every empty value.
+When you are ready to connect real providers, use `.env.example` as the production/provider-backed template. It intentionally uses `https://your-domain.com` for auth and public app URLs; replace those with the exact production domain you put in Vercel.
 
 Generate a Better Auth secret:
 
@@ -46,8 +46,8 @@ Set at least these values in `.env`:
 
 - `DATABASE_URL`: Neon pooled or direct Postgres connection string.
 - `BETTER_AUTH_SECRET`: the 32+ character secret generated above.
-- `BETTER_AUTH_URL`: local app origin, usually `http://localhost:3000`.
-- `AUTH_TRUSTED_ORIGIN`: same local origin during development.
+- `BETTER_AUTH_URL`: app origin; use `http://localhost:3000` locally and `https://your-domain.com` in production.
+- `AUTH_TRUSTED_ORIGIN`: same app origin; invite links, checkout redirects, and Better Auth trusted origins depend on it.
 - `STRIPE_SECRET_KEY`: Stripe secret key.
 - `STRIPE_WEBHOOK_SECRET`: Stripe webhook signing secret.
 - `STRIPE_PRICE_ID`: Stripe price used by checkout.

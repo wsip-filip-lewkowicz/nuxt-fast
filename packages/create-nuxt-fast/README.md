@@ -33,7 +33,7 @@ pnpm env:check
 pnpm dev
 ```
 
-Use `.env.example` when replacing the smoke-test values with real Neon, Stripe, Resend, and Better Auth configuration.
+Use `.env.example` when replacing the smoke-test values with real Neon, Stripe, Resend, and Better Auth configuration. It uses `https://your-domain.com` placeholders for production app/auth URLs.
 
 ## Options
 
