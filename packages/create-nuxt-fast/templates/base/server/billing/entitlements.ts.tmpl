@@ -5,6 +5,13 @@ import { entitlement } from '../db/schema'
 import { paymentModel } from './payment-model'
 
 export type EntitlementStatus = 'active' | 'inactive' | 'past_due'
+export type PaymentModel = 'one-time' | 'subscription'
+
+export interface EntitlementSummary {
+  currentPeriodEnd: Date | null
+  paymentModel: PaymentModel
+  status: EntitlementStatus
+}
 
 export async function grantEntitlement(input: {
   currentPeriodEnd?: Date | null
@@ -57,4 +64,38 @@ export async function hasActiveEntitlement(organizationId: string) {
     .limit(1)
 
   return row?.status === 'active'
+}
+
+export async function getEntitlement(organizationId: string): Promise<EntitlementSummary> {
+  const [row] = await db
+    .select({
+      currentPeriodEnd: entitlement.currentPeriodEnd,
+      paymentModel: entitlement.paymentModel,
+      status: entitlement.status,
+    })
+    .from(entitlement)
+    .where(eq(entitlement.organizationId, organizationId))
+    .limit(1)
+
+  return {
+    currentPeriodEnd: row?.currentPeriodEnd ?? null,
+    paymentModel: normalizePaymentModel(row?.paymentModel),
+    status: normalizeEntitlementStatus(row?.status),
+  }
+}
+
+function normalizePaymentModel(value?: string | null): PaymentModel {
+  if (value === 'one-time' || value === 'subscription') {
+    return value
+  }
+
+  return paymentModel
+}
+
+function normalizeEntitlementStatus(value?: string | null): EntitlementStatus {
+  if (value === 'active' || value === 'past_due') {
+    return value
+  }
+
+  return 'inactive'
 }

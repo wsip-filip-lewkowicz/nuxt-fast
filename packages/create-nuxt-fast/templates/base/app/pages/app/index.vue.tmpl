@@ -15,18 +15,28 @@ interface WorkspaceSummary {
   role: string
 }
 
+interface EntitlementSummary {
+  currentPeriodEnd: string | null
+  paymentModel: 'one-time' | 'subscription'
+  status: 'active' | 'inactive' | 'past_due'
+}
+
 const projectName = ref('')
 const createErrorMessage = ref('')
 const loadErrorMessage = ref('')
 const loadingProjects = ref(false)
 const projects = ref<ProjectListItem[]>([])
+const { checkoutError, checkoutLoading, startCheckout } = useCheckout()
 
 const { data: me, error: meError } = await useFetch<{
   activeWorkspace: WorkspaceSummary | null
+  entitlement: EntitlementSummary | null
   workspaces: WorkspaceSummary[]
 }>('/api/me')
 
 const activeWorkspace = computed(() => me.value?.activeWorkspace ?? null)
+const entitlement = computed(() => me.value?.entitlement ?? null)
+const hasActiveEntitlement = computed(() => entitlement.value?.status === 'active')
 
 async function loadProjects() {
   if (!activeWorkspace.value) {
@@ -77,6 +87,14 @@ async function createProject() {
     createErrorMessage.value = error instanceof Error ? error.message : 'Project creation failed'
   }
 }
+
+async function handleCheckout() {
+  if (!activeWorkspace.value) {
+    return
+  }
+
+  await startCheckout(activeWorkspace.value.id, '/app')
+}
 </script>
 
 <template>
@@ -117,6 +135,28 @@ async function createProject() {
     </section>
 
     <section v-else class="mt-8 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+      <section v-if="!hasActiveEntitlement" class="rounded-lg border border-amber-200 bg-amber-50 p-5 lg:col-span-2">
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p class="text-sm font-medium text-amber-800">
+              Upgrade required
+            </p>
+            <h2 class="mt-1 font-semibold">
+              Activate billing for {{ activeWorkspace.name }}
+            </h2>
+            <p class="mt-2 text-sm text-amber-900">
+              Project creation and loading are gated by an active {{ entitlement?.paymentModel ?? '{{paymentModel}}' }} entitlement.
+            </p>
+          </div>
+          <UButton :loading="checkoutLoading" @click="handleCheckout">
+            Start checkout
+          </UButton>
+        </div>
+        <p v-if="checkoutError" class="mt-3 text-sm text-red-700">
+          {{ checkoutError }}
+        </p>
+      </section>
+
       <form class="rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="createProject">
         <h2 class="font-semibold">
           Create a project
@@ -134,10 +174,10 @@ async function createProject() {
           {{ createErrorMessage }}
         </p>
 
-        <UButton class="mt-5" type="submit" :disabled="!projectName">
+        <UButton class="mt-5" type="submit" :disabled="!projectName || !hasActiveEntitlement">
           New project
         </UButton>
-        <UButton class="mt-5 ml-2" type="button" color="neutral" variant="outline" @click="loadProjects">
+        <UButton class="mt-5 ml-2" type="button" color="neutral" variant="outline" :disabled="!hasActiveEntitlement" @click="loadProjects">
           Load projects
         </UButton>
       </form>

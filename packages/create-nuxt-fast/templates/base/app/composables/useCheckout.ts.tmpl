@@ -1,0 +1,41 @@
+interface CheckoutResponse {
+  url: string | null
+}
+
+export function useCheckout() {
+  const checkoutError = ref('')
+  const checkoutLoading = ref(false)
+
+  async function startCheckout(organizationId: string, returnPath = '/app') {
+    checkoutError.value = ''
+    checkoutLoading.value = true
+
+    try {
+      const response = await $fetch<CheckoutResponse>('/api/billing/checkout', {
+        body: {
+          organizationId,
+          returnPath,
+        },
+        method: 'POST',
+      })
+
+      if (!response.url) {
+        throw new Error('Checkout session did not return a redirect URL.')
+      }
+
+      await navigateTo(response.url, { external: true })
+    }
+    catch (error) {
+      checkoutError.value = error instanceof Error ? error.message : 'Checkout could not be started.'
+    }
+    finally {
+      checkoutLoading.value = false
+    }
+  }
+
+  return {
+    checkoutError,
+    checkoutLoading,
+    startCheckout,
+  }
+}
