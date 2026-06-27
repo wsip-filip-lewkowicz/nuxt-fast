@@ -258,6 +258,33 @@ describe('generateProject', () => {
     }
   })
 
+  it('initializes generated git repositories on main', async () => {
+    const cwd = process.cwd()
+    const tempDir = await mkdtemp(join(tmpdir(), 'nuxt-fast-'))
+
+    try {
+      process.chdir(tempDir)
+
+      await generateProject({
+        appName: 'Git App',
+        paymentModel: 'one-time',
+        teamMode: false,
+        posthog: false,
+        sentry: false,
+        installDependencies: false,
+        initializeGit: true,
+      })
+
+      const head = await readFile(join(tempDir, 'git-app/.git/HEAD'), 'utf8')
+
+      assert.equal(head.trim(), 'ref: refs/heads/main')
+    }
+    finally {
+      process.chdir(cwd)
+      await rm(tempDir, { force: true, recursive: true })
+    }
+  })
+
   it('merges optional package dependencies into the generated package', async () => {
     const cwd = process.cwd()
     const tempDir = await mkdtemp(join(tmpdir(), 'nuxt-fast-'))

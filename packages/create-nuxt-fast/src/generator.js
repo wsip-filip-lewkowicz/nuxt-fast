@@ -29,7 +29,7 @@ export async function generateProject(input) {
   }
 
   if (options.initializeGit) {
-    await runCommand('git', ['init'], targetDir)
+    await runCommand('git', ['init', '-b', 'main'], targetDir)
   }
 
   if (options.installDependencies) {
