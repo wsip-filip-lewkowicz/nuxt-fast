@@ -1,5 +1,5 @@
 import { access, mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
-import { basename, dirname, join, relative } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawn } from 'node:child_process'
 import { normalizeOptions } from './config.js'
@@ -9,7 +9,7 @@ const templatesDir = join(packageDir, 'templates')
 
 export async function generateProject(input) {
   const options = normalizeOptions(input)
-  const targetDir = join(process.cwd(), options.projectSlug)
+  const targetDir = resolve(process.cwd(), options.targetDir || options.projectSlug)
   const context = createTemplateContext(options)
 
   await assertTargetDirIsAvailable(targetDir)

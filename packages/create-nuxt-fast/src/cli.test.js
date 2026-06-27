@@ -26,6 +26,8 @@ describe('parseCliArgs', () => {
       'Launch Kit',
       '--payment-model',
       'subscription',
+      '--target-dir',
+      './apps/launch-kit',
       '--solo',
       '--no-install',
       '--no-git',
@@ -34,15 +36,22 @@ describe('parseCliArgs', () => {
 
     assert.equal(parsed.yes, true)
     assert.equal(parsed.options.appName, 'Launch Kit')
+    assert.equal(parsed.options.targetDir, './apps/launch-kit')
     assert.equal(parsed.options.paymentModel, 'subscription')
     assert.equal(parsed.options.teamMode, false)
     assert.equal(parsed.options.installDependencies, false)
     assert.equal(parsed.options.initializeGit, false)
   })
 
+  it('parses target directory aliases', () => {
+    assert.equal(parseCliArgs(['--target-dir', 'custom']).options.targetDir, 'custom')
+    assert.equal(parseCliArgs(['--dir', 'custom']).options.targetDir, 'custom')
+  })
+
   it('rejects unknown flags and missing values', () => {
     assert.throws(() => parseCliArgs(['--database', 'neon']), /Unknown option/)
     assert.throws(() => parseCliArgs(['--name']), /Missing value/)
+    assert.throws(() => parseCliArgs(['--target-dir']), /Missing value/)
   })
 })
 

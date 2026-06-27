@@ -106,6 +106,12 @@ export function parseCliArgs(argv) {
       continue
     }
 
+    if (arg === '--target-dir' || arg === '--dir') {
+      options.targetDir = readFlagValue(argv, index, arg)
+      index += 1
+      continue
+    }
+
     if (arg === '--subscription') {
       options.paymentModel = 'subscription'
       continue
@@ -234,6 +240,7 @@ function printHelp() {
 
 Options:
   --name <name>                 App name. Positional names are also supported.
+  --target-dir, --dir <path>    Directory to create. Defaults to app slug.
   --payment-model <model>       subscription or one-time.
   --subscription                Shortcut for --payment-model subscription.
   --one-time                    Shortcut for --payment-model one-time.
@@ -248,5 +255,5 @@ Options:
 
 Examples:
   create-nuxt-fast "Client Portal" --team --one-time
-  create-nuxt-fast --name launch-kit --subscription --no-posthog --yes`)
+  create-nuxt-fast --name launch-kit --subscription --target-dir ./apps/launch-kit --no-posthog --yes`)
 }

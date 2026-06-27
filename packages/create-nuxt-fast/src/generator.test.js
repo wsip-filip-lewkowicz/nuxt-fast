@@ -194,6 +194,33 @@ describe('generateProject', () => {
     }
   })
 
+  it('generates into a custom target directory', async () => {
+    const cwd = process.cwd()
+    const tempDir = await mkdtemp(join(tmpdir(), 'nuxt-fast-'))
+
+    try {
+      process.chdir(tempDir)
+
+      await generateProject({
+        appName: 'Custom Target',
+        initializeGit: false,
+        installDependencies: false,
+        targetDir: 'nested/custom-output',
+      })
+
+      const packageJson = JSON.parse(
+        await readFile(join(tempDir, 'nested/custom-output/package.json'), 'utf8'),
+      )
+
+      assert.equal(packageJson.name, 'custom-target')
+      await assert.rejects(readFile(join(tempDir, 'custom-target/package.json'), 'utf8'))
+    }
+    finally {
+      process.chdir(cwd)
+      await rm(tempDir, { force: true, recursive: true })
+    }
+  })
+
   it('merges optional package dependencies into the generated package', async () => {
     const cwd = process.cwd()
     const tempDir = await mkdtemp(join(tmpdir(), 'nuxt-fast-'))
