@@ -65,3 +65,5 @@ pnpm pack:check
 ```
 
 See [docs/release-checklist.md](docs/release-checklist.md) for the full release checklist and owner decisions.
+
+Versioning follows Semantic Versioning. See [CHANGELOG.md](CHANGELOG.md) for release notes.

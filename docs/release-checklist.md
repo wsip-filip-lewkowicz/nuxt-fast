@@ -20,9 +20,12 @@ Do not publish until these decisions are explicit:
 
 - npm package name and ownership are confirmed,
 - `private` is removed from `packages/create-nuxt-fast/package.json`,
-- versioning policy is chosen,
 - release channel is chosen: manual `pnpm publish` or GitHub release automation,
 - public README examples are checked against the final package name.
+
+## Versioning
+
+Nuxt Fast follows Semantic Versioning. The first publishable baseline is `create-nuxt-fast@0.1.0`; update `CHANGELOG.md` before every release.
 
 ## Package Boundary
 

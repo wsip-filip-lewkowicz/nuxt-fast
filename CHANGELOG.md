@@ -1,0 +1,16 @@
+# Changelog
+
+Nuxt Fast follows Semantic Versioning.
+
+## 0.1.0 - Unreleased
+
+Initial public-ready starter generator baseline:
+
+- flat Nuxt 4 generated app with Nuxt UI and Tailwind CSS 4,
+- Better Auth workspace-backed accounts with solo and team UI modes,
+- Stripe subscription or one-time payment model selection,
+- Neon Postgres with Drizzle schema, migration guards, and database checks,
+- Resend and Maizzle transactional email template flow,
+- optional PostHog and Sentry overlays,
+- Vitest, Antfu ESLint, lint-staged, GitHub Actions, and generated smoke checks,
+- production auth/env safety guards for HTTPS origins, real secrets, and secure cookies.
