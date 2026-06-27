@@ -51,3 +51,14 @@ After generation:
 cp .env.example .env
 pnpm dev
 ```
+
+## Release Readiness
+
+Before publishing the CLI package, run:
+
+```sh
+pnpm test
+pnpm pack:check
+```
+
+See [docs/release-checklist.md](docs/release-checklist.md) for the full release checklist and owner decisions.

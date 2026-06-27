@@ -15,6 +15,7 @@
     "create-nuxt-fast": "./bin/create-nuxt-fast.js"
   },
   "scripts": {
+    "prepack": "node --test",
     "start": "node ./bin/create-nuxt-fast.js",
     "test": "node --test"
   },

@@ -35,3 +35,14 @@ pnpm create nuxt-fast@latest
 - `--install` or `--no-install` toggles `pnpm install`.
 - `--git` or `--no-git` toggles `git init`.
 - `--yes` or `-y` skips prompts and uses defaults plus provided flags.
+
+## Release
+
+From the repository root:
+
+```sh
+pnpm test
+pnpm pack:check
+```
+
+The package stays private until npm ownership, license, versioning, and release channel are explicitly chosen. See `docs/release-checklist.md`.

@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "create": "pnpm --filter create-nuxt-fast start",
+    "pack:check": "pnpm --dir packages/create-nuxt-fast pack --dry-run",
     "scaffold": "pnpm --filter create-nuxt-fast start",
     "test": "pnpm --filter create-nuxt-fast test"
   }
