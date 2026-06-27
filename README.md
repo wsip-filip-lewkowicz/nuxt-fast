@@ -62,7 +62,9 @@ Before publishing the CLI package, run:
 
 ```sh
 pnpm test
+pnpm npm:name-check
 pnpm pack:check
+pnpm smoke:generated
 ```
 
 See [docs/release-checklist.md](docs/release-checklist.md) for the full release checklist and owner decisions.
