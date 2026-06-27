@@ -1,0 +1,25 @@
+import { createAccessControl } from 'better-auth/plugins/access'
+
+export const accessControl = createAccessControl({
+  project: ['create', 'read', 'update', 'delete'],
+  billing: ['read', 'manage'],
+  member: ['invite', 'read', 'remove'],
+} as const)
+
+export const owner = accessControl.newRole({
+  billing: ['read', 'manage'],
+  member: ['invite', 'read', 'remove'],
+  project: ['create', 'read', 'update', 'delete'],
+})
+
+export const admin = accessControl.newRole({
+  billing: ['read', 'manage'],
+  member: ['invite', 'read'],
+  project: ['create', 'read', 'update', 'delete'],
+})
+
+export const member = accessControl.newRole({
+  billing: [],
+  member: ['read'],
+  project: ['create', 'read', 'update'],
+})

@@ -1,0 +1,42 @@
+import { eq } from 'drizzle-orm'
+import { nanoid } from 'nanoid'
+import { db } from '../db/client'
+import { member, organization } from '../db/schema'
+
+export async function createPersonalWorkspaceForUser(user: { id: string, name?: string | null, email: string }) {
+  const organizationId = nanoid()
+  const workspaceName = user.name ? `${user.name}'s Workspace` : 'Personal Workspace'
+
+  await db.insert(organization).values({
+    id: organizationId,
+    name: workspaceName,
+    slug: `${slugifyWorkspaceName(workspaceName)}-${nanoid(6)}`,
+  })
+
+  await db.insert(member).values({
+    id: nanoid(),
+    organizationId,
+    role: 'owner',
+    userId: user.id,
+  })
+
+  return organizationId
+}
+
+export async function getInitialWorkspaceId(userId: string) {
+  const [membership] = await db
+    .select({ organizationId: member.organizationId })
+    .from(member)
+    .where(eq(member.userId, userId))
+    .limit(1)
+
+  return membership?.organizationId
+}
+
+function slugifyWorkspaceName(value: string) {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'workspace'
+}

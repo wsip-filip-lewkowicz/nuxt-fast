@@ -23,7 +23,13 @@ This app uses {{teamModeLabel}}. Billing and product data are owned by a workspa
 4. Configure Stripe for the selected `{{paymentModel}}` payment model.
 5. Configure Resend for transactional emails.
 6. Run `pnpm install`.
-7. Run `pnpm dev`.
+7. Run `pnpm db:generate`.
+8. Run `pnpm db:migrate`.
+9. Run `pnpm dev`.
+
+## Database and Auth
+
+Drizzle owns the database schema in `server/db/schema.ts`. Better Auth uses the Drizzle adapter with the organization plugin, so workspaces are implemented by Better Auth organizations. If you add or remove Better Auth plugins, regenerate and review the schema before migrating.
 
 ## Quality Gate
 
