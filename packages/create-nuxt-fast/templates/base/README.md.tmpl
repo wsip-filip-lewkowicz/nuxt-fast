@@ -127,6 +127,8 @@ If you add or remove Better Auth plugins:
 
 Stripe checkout starts at `server/api/billing/checkout.post.ts`.
 
+Checkout creation requires workspace membership plus an owner or admin role. Regular members can use paid product features after entitlement is active, but cannot start or reconfigure billing from the generated UI.
+
 Create a Stripe webhook endpoint:
 
 ```txt

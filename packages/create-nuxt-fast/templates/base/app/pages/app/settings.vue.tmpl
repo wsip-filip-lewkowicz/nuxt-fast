@@ -26,6 +26,7 @@ const { data: me, error: meError } = await useFetch<{
 
 const activeWorkspace = computed(() => me.value?.activeWorkspace ?? null)
 const entitlement = computed(() => me.value?.entitlement ?? null)
+const canManageBilling = computed(() => activeWorkspace.value?.role === 'owner' || activeWorkspace.value?.role === 'admin')
 const statusLabel = computed(() => entitlement.value?.status ?? 'inactive')
 const statusColor = computed(() => statusLabel.value === 'active' ? 'success' : statusLabel.value === 'past_due' ? 'warning' : 'neutral')
 const periodEndLabel = computed(() => {
@@ -40,6 +41,10 @@ const periodEndLabel = computed(() => {
 
 async function handleCheckout() {
   if (!activeWorkspace.value) {
+    return
+  }
+
+  if (!canManageBilling.value) {
     return
   }
 
@@ -158,9 +163,12 @@ async function handleCheckout() {
           </div>
         </dl>
 
-        <UButton class="mt-6" :loading="checkoutLoading" @click="handleCheckout">
+        <UButton class="mt-6" :disabled="!canManageBilling" :loading="checkoutLoading" @click="handleCheckout">
           {{ statusLabel === 'active' ? 'Open checkout' : 'Activate billing' }}
         </UButton>
+        <p v-if="!canManageBilling" class="mt-3 text-sm text-slate-500">
+          Ask an owner or admin to manage billing for this workspace.
+        </p>
         <p v-if="checkoutError" class="mt-3 text-sm text-red-600">
           {{ checkoutError }}
         </p>

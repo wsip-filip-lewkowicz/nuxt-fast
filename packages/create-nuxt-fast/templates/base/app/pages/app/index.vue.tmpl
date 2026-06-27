@@ -39,7 +39,15 @@ const { data: me, error: meError } = await useFetch<{
 const activeWorkspace = computed(() => me.value?.activeWorkspace ?? null)
 const entitlement = computed(() => me.value?.entitlement ?? null)
 const hasActiveEntitlement = computed(() => entitlement.value?.status === 'active')
+const canManageBilling = computed(() => activeWorkspace.value?.role === 'owner' || activeWorkspace.value?.role === 'admin')
 const checkoutMessage = computed(() => route.query.checkout === 'success' ? 'Checkout completed. Your workspace access is being refreshed.' : '')
+const upgradeCopy = computed(() => {
+  if (!canManageBilling.value) {
+    return 'Ask an owner or admin to activate billing for this workspace.'
+  }
+
+  return `Project creation and loading are gated by an active ${entitlement.value?.paymentModel ?? '{{paymentModel}}'} entitlement.`
+})
 
 async function loadProjects() {
   if (!activeWorkspace.value) {
@@ -93,6 +101,10 @@ async function createProject() {
 
 async function handleCheckout() {
   if (!activeWorkspace.value) {
+    return
+  }
+
+  if (!canManageBilling.value) {
     return
   }
 
@@ -161,10 +173,10 @@ onMounted(() => {
               Activate billing for {{ activeWorkspace.name }}
             </h2>
             <p class="mt-2 text-sm text-amber-900">
-              Project creation and loading are gated by an active {{ entitlement?.paymentModel ?? '{{paymentModel}}' }} entitlement.
+              {{ upgradeCopy }}
             </p>
           </div>
-          <UButton :loading="checkoutLoading" @click="handleCheckout">
+          <UButton :disabled="!canManageBilling" :loading="checkoutLoading" @click="handleCheckout">
             Start checkout
           </UButton>
         </div>

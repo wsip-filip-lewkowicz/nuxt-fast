@@ -1,0 +1,13 @@
+import { describe, expect, it } from 'vitest'
+import { canManageBilling } from './billing-roles'
+
+describe('workspace guards', () => {
+  it('allows owners and admins to manage billing', () => {
+    expect(canManageBilling('owner')).toBe(true)
+    expect(canManageBilling('admin')).toBe(true)
+  })
+
+  it('does not allow regular members to manage billing', () => {
+    expect(canManageBilling('member')).toBe(false)
+  })
+})

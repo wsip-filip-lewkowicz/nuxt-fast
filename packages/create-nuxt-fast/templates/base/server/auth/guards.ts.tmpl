@@ -4,6 +4,7 @@ import { auth } from '.'
 import { hasActiveEntitlement } from '../billing/entitlements'
 import { db } from '../db/client'
 import { member } from '../db/schema'
+import { canManageBilling } from './billing-roles'
 
 export async function requireSession(event: H3Event) {
   const session = await auth.api.getSession({
@@ -44,6 +45,19 @@ export async function requireWorkspaceMembership(event: H3Event, organizationId:
     membership,
     session,
   }
+}
+
+export async function requireBillingManager(event: H3Event, organizationId: string) {
+  const result = await requireWorkspaceMembership(event, organizationId)
+
+  if (canManageBilling(result.membership.role)) {
+    return result
+  }
+
+  throw createError({
+    statusCode: 403,
+    statusMessage: 'Billing manager role required',
+  })
 }
 
 export async function requireActiveEntitlement(organizationId: string) {

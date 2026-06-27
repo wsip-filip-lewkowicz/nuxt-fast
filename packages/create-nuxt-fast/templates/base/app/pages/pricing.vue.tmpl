@@ -13,11 +13,27 @@ const { data: me } = await useFetch<MeResponse>('/api/me', {
   server: false,
 })
 const activeWorkspace = computed(() => me.value?.activeWorkspace ?? null)
+const canManageBilling = computed(() => activeWorkspace.value?.role === 'owner' || activeWorkspace.value?.role === 'admin')
+const checkoutHint = computed(() => {
+  if (!activeWorkspace.value) {
+    return 'Create an account before checkout.'
+  }
+
+  if (!canManageBilling.value) {
+    return 'Ask an owner or admin to manage billing.'
+  }
+
+  return `Checkout for ${activeWorkspace.value.name}`
+})
 const { checkoutError, checkoutLoading, startCheckout } = useCheckout()
 
 async function handleCheckout() {
   if (!activeWorkspace.value) {
     await navigateTo('/sign-up')
+    return
+  }
+
+  if (!canManageBilling.value) {
     return
   }
 
@@ -73,9 +89,9 @@ async function handleCheckout() {
             </p>
           </div>
           <p class="mt-3 text-sm text-slate-500">
-            {{ activeWorkspace ? `Checkout for ${activeWorkspace.name}` : 'Create an account before checkout.' }}
+            {{ checkoutHint }}
           </p>
-          <UButton class="mt-7" block size="lg" :loading="checkoutLoading" @click="handleCheckout">
+          <UButton class="mt-7" block size="lg" :disabled="!!activeWorkspace && !canManageBilling" :loading="checkoutLoading" @click="handleCheckout">
             Start checkout
           </UButton>
           <p v-if="checkoutError" class="mt-3 text-sm text-red-600">
