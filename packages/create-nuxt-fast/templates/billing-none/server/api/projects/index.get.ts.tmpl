@@ -1,0 +1,26 @@
+import { requireWorkspaceMembership } from '../../auth/guards'
+import { listProjects } from '../../projects/projects'
+import { assertRateLimit } from '../../security/rate-limit'
+
+export default defineEventHandler(async (event) => {
+  assertRateLimit(event, {
+    max: 120,
+    name: 'projects.list',
+    windowMs: 60_000,
+  })
+
+  const query = getQuery<{ organizationId?: string }>(event)
+
+  if (!query.organizationId) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'organizationId is required',
+    })
+  }
+
+  await requireWorkspaceMembership(event, query.organizationId)
+
+  return {
+    projects: await listProjects(query.organizationId),
+  }
+})

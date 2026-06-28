@@ -1,4 +1,4 @@
-import { access, mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { access, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawn } from 'node:child_process'
@@ -14,7 +14,13 @@ export async function generateProject(input) {
 
   await assertTargetDirIsAvailable(targetDir)
   await copyTemplate(join(templatesDir, 'base'), targetDir, context)
-  await copyTemplate(join(templatesDir, `payment-${options.paymentModel}`), targetDir, context)
+
+  if (options.billingProvider === 'stripe') {
+    await copyTemplate(join(templatesDir, `payment-${options.paymentModel}`), targetDir, context)
+  }
+  else {
+    await copyTemplate(join(templatesDir, 'billing-none'), targetDir, context)
+  }
 
   if (options.teamMode) {
     await copyTemplate(join(templatesDir, 'team'), targetDir, context)
@@ -26,6 +32,10 @@ export async function generateProject(input) {
 
   if (options.sentry) {
     await copyTemplate(join(templatesDir, 'sentry'), targetDir, context)
+  }
+
+  if (options.billingProvider === 'none') {
+    await removeGeneratedPaths(targetDir, noBillingRemovedPaths)
   }
 
   if (options.initializeGit) {
@@ -88,6 +98,9 @@ const sentrySourceMapsEnabled = Boolean(
     teamModeLabel: options.teamMode ? 'team workspaces' : 'personal workspaces',
     paymentCadenceLabel: options.paymentModel === 'subscription' ? '/ month' : 'one time',
     analyticsSection: options.posthog ? '- PostHog product analytics\n' : '',
+    authIntroCopy: options.billingProvider === 'stripe'
+      ? 'Continue to your workspace, billing, and project dashboard.'
+      : 'Continue to your workspace and project dashboard.',
     sentrySection: options.sentry ? '- Sentry error tracking\n' : '',
     observabilitySetup: createObservabilitySetup(options),
     teamNavigationItem: options.teamMode
@@ -105,9 +118,15 @@ const sentrySourceMapsEnabled = Boolean(
           Manage members
         </UButton>`
       : '',
+    teamSettingsLinkCompact: options.teamMode
+      ? `
+      <UButton to="/app/members" class="mt-6" color="neutral" variant="outline" size="sm">
+        Manage members
+      </UButton>`
+      : '',
     teamSetup: options.teamMode
       ? 'Team mode adds `/app/members`, invitation emails, and `/accept-invitation/[id]`. Invite links are generated from `AUTH_TRUSTED_ORIGIN`, so keep that value aligned with your production domain.'
-      : 'Solo mode still stores product and billing data on a personal workspace. You can enable team mode later by adding the Better Auth organization UI routes and invitation email flow.',
+      : `Solo mode still stores product data on a personal workspace${options.billingProvider === 'stripe' ? ' with billing owned by that workspace' : ''}. You can enable team mode later by adding the Better Auth organization UI routes and invitation email flow.`,
   }
 }
 
@@ -115,6 +134,17 @@ function createObservabilitySetup(options) {
   const sections = []
 
   if (options.posthog) {
+    const billingEventsCopy = options.billingProvider === 'stripe'
+      ? `
+Server-side billing events are captured from checkout and webhook handlers:
+
+- \`billing_checkout_started\`,
+- \`billing_payment_completed\`,
+- \`stripe_webhook_completed\`,
+- \`stripe_webhook_failed\`.
+`
+      : ''
+
     sections.push(`### PostHog
 
 Copy \`.env.posthog.example\` values into \`.env\` and your Vercel project settings:
@@ -122,18 +152,15 @@ Copy \`.env.posthog.example\` values into \`.env\` and your Vercel project setti
 \`\`\`sh
 cat .env.posthog.example >> .env
 \`\`\`
-
-Server-side billing events are captured from checkout and webhook handlers:
-
-- \`billing_checkout_started\`,
-- \`billing_payment_completed\`,
-- \`stripe_webhook_completed\`,
-- \`stripe_webhook_failed\`.
-
+${billingEventsCopy}
 Client-side analytics can use the public key and host from \`NUXT_PUBLIC_POSTHOG_*\`.`)
   }
 
   if (options.sentry) {
+    const sentryBillingCopy = options.billingProvider === 'stripe'
+      ? ' Stripe webhook failures include route and event context when the event signature was valid.'
+      : ''
+
     sections.push(`### Sentry
 
 Copy \`.env.sentry.example\` values into \`.env\` and your Vercel project settings:
@@ -142,7 +169,7 @@ Copy \`.env.sentry.example\` values into \`.env\` and your Vercel project settin
 cat .env.sentry.example >> .env
 \`\`\`
 
-The generated app includes client and server Sentry config. Stripe webhook failures include route and event context when the event signature was valid.
+The generated app includes client and server Sentry config.${sentryBillingCopy}
 
 Set \`SENTRY_ORG\`, \`SENTRY_PROJECT\`, and \`SENTRY_AUTH_TOKEN\` to enable hidden client source maps and upload them during production builds. Without the full upload env set, source-map upload is disabled so local and CI builds stay quiet.`)
   }
@@ -152,6 +179,22 @@ Set \`SENTRY_ORG\`, \`SENTRY_PROJECT\`, and \`SENTRY_AUTH_TOKEN\` to enable hidd
   }
 
   return sections.join('\n\n')
+}
+
+const noBillingRemovedPaths = [
+  'app/composables/useCheckout.ts',
+  'app/pages/pricing.vue',
+  'server/api/billing',
+  'server/api/stripe',
+  'server/analytics/billing-events.test.ts',
+  'server/analytics/billing-events.ts',
+  'server/auth/billing-roles.ts',
+  'server/auth/guards.test.ts',
+  'server/billing',
+]
+
+async function removeGeneratedPaths(targetDir, paths) {
+  await Promise.all(paths.map(path => rm(join(targetDir, path), { force: true, recursive: true })))
 }
 
 async function copyTemplate(sourceDir, targetDir, context) {
@@ -188,18 +231,18 @@ function mergePackageJson(current, incoming) {
   return {
     ...current,
     ...incoming,
-    dependencies: sortObject({
+    dependencies: removeNullEntries(sortObject({
       ...current.dependencies,
       ...sortObject(incoming.dependencies),
-    }),
-    devDependencies: sortObject({
+    })),
+    devDependencies: removeNullEntries(sortObject({
       ...current.devDependencies,
       ...incoming.devDependencies,
-    }),
-    scripts: sortObject({
+    })),
+    scripts: removeNullEntries(sortObject({
       ...current.scripts,
       ...incoming.scripts,
-    }),
+    })),
   }
 }
 
@@ -209,6 +252,14 @@ function sortObject(value) {
   }
 
   return Object.fromEntries(Object.entries(value).sort(([left], [right]) => left.localeCompare(right)))
+}
+
+function removeNullEntries(value) {
+  if (!value) {
+    return undefined
+  }
+
+  return Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== null))
 }
 
 async function fileExists(path) {

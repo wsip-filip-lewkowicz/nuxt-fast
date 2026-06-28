@@ -50,22 +50,40 @@ export async function resolveOptions(parsed) {
     message: 'App name',
     placeholder: defaults.appName,
   }))
-  const paymentModel = parsed.options.paymentModel ?? await promptValue(select({
-    initialValue: defaults.paymentModel,
-    message: 'Payment model',
+  const billingProvider = parsed.options.billingProvider ?? await promptValue(select({
+    initialValue: defaults.billingProvider,
+    message: 'Billing',
     options: [
       {
-        hint: 'Recurring Stripe subscriptions',
-        label: 'Subscription',
-        value: 'subscription',
+        hint: 'Checkout, webhooks, entitlements, and pricing UI',
+        label: 'Stripe payments',
+        value: 'stripe',
       },
       {
-        hint: 'Single Stripe checkout with durable entitlement',
-        label: 'One-time payment',
-        value: 'one-time',
+        hint: 'Auth, workspaces, email, and product shell without paid access gates',
+        label: 'No billing',
+        value: 'none',
       },
     ],
   }))
+  const paymentModel = billingProvider === 'stripe'
+    ? parsed.options.paymentModel ?? await promptValue(select({
+        initialValue: defaults.paymentModel,
+        message: 'Payment model',
+        options: [
+          {
+            hint: 'Recurring Stripe subscriptions',
+            label: 'Subscription',
+            value: 'subscription',
+          },
+          {
+            hint: 'Single Stripe checkout with durable entitlement',
+            label: 'One-time payment',
+            value: 'one-time',
+          },
+        ],
+      }))
+    : defaults.paymentModel
   const teamMode = parsed.options.teamMode ?? (await promptValue(select({
     initialValue: defaults.teamMode ? 'team' : 'solo',
     message: 'Workspace mode',
@@ -102,6 +120,7 @@ export async function resolveOptions(parsed) {
   return normalizeOptions({
     ...parsed.options,
     appName,
+    billingProvider,
     initializeGit,
     installDependencies,
     paymentModel,
@@ -166,6 +185,12 @@ export function parseCliArgs(argv) {
       continue
     }
 
+    if (arg === '--billing') {
+      options.billingProvider = readFlagValue(argv, index, arg)
+      index += 1
+      continue
+    }
+
     if (arg === '--target-dir' || arg === '--dir') {
       options.targetDir = readFlagValue(argv, index, arg)
       index += 1
@@ -173,12 +198,24 @@ export function parseCliArgs(argv) {
     }
 
     if (arg === '--subscription') {
+      options.billingProvider = 'stripe'
       options.paymentModel = 'subscription'
       continue
     }
 
     if (arg === '--one-time') {
+      options.billingProvider = 'stripe'
       options.paymentModel = 'one-time'
+      continue
+    }
+
+    if (arg === '--stripe') {
+      options.billingProvider = 'stripe'
+      continue
+    }
+
+    if (arg === '--no-stripe' || arg === '--no-billing') {
+      options.billingProvider = 'none'
       continue
     }
 
@@ -270,7 +307,7 @@ function printProjectSummary(options) {
   console.log(`  Nuxt: Nuxt 4 + Nuxt UI + Tailwind CSS 4`)
   console.log(`  Database: Neon Postgres + Drizzle`)
   console.log(`  Auth: Better Auth + ${options.teamMode ? 'team workspaces' : 'personal workspaces'}`)
-  console.log(`  Billing: Stripe ${options.paymentModel === 'subscription' ? 'subscriptions' : 'one-time payments'}`)
+  console.log(`  Billing: ${options.billingProvider === 'stripe' ? `Stripe ${options.paymentModel === 'subscription' ? 'subscriptions' : 'one-time payments'}` : 'skipped'}`)
   console.log(`  Email: Resend + Maizzle`)
   console.log(`  Analytics: ${options.posthog ? 'PostHog enabled' : 'PostHog skipped'}`)
   console.log(`  Errors: ${options.sentry ? 'Sentry enabled' : 'Sentry skipped'}`)
@@ -282,9 +319,12 @@ function printHelp() {
 Options:
   --name <name>                 App name. Positional names are also supported.
   --target-dir, --dir <path>    Directory to create. Defaults to app slug.
+  --billing <provider>          stripe or none.
+  --stripe, --no-stripe         Toggle Stripe billing support.
+  --no-billing                  Alias for --no-stripe.
   --payment-model <model>       subscription or one-time.
-  --subscription                Shortcut for --payment-model subscription.
-  --one-time                    Shortcut for --payment-model one-time.
+  --subscription                Shortcut for --stripe --payment-model subscription.
+  --one-time                    Shortcut for --stripe --payment-model one-time.
   --team                        Generate team workspace UI and invitation flow.
   --solo, --no-team             Generate personal workspace UI.
   --posthog, --no-posthog       Toggle PostHog product analytics.
@@ -296,5 +336,6 @@ Options:
 
 Examples:
   create-nuxt-fast "Client Portal" --team --one-time
+  create-nuxt-fast "Internal Tool" --no-billing --no-posthog
   create-nuxt-fast --name launch-kit --subscription --target-dir ./apps/launch-kit --no-posthog --yes`)
 }

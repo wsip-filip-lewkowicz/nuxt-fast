@@ -1,0 +1,39 @@
+import process from 'node:process'
+import { z } from 'zod'
+
+export const serverEnvSchema = z.object({
+  AUTH_TRUSTED_ORIGIN: z.string().url(),
+  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_URL: z.string().url(),
+  DATABASE_URL: z.string().url(),
+  EMAIL_FROM: z.string().min(1),
+  RESEND_API_KEY: z.string().min(1),
+})
+
+export const productionServerEnvSchema = serverEnvSchema.superRefine((env, ctx) => {
+  requireHttpsUrl(ctx, env.AUTH_TRUSTED_ORIGIN, 'AUTH_TRUSTED_ORIGIN')
+  requireHttpsUrl(ctx, env.BETTER_AUTH_URL, 'BETTER_AUTH_URL')
+
+  if (env.BETTER_AUTH_SECRET === 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') {
+    ctx.addIssue({
+      code: 'custom',
+      message: 'Use a real Better Auth secret in production.',
+      path: ['BETTER_AUTH_SECRET'],
+    })
+  }
+})
+
+export function parseServerEnv(input: NodeJS.ProcessEnv, nodeEnv = process.env.NODE_ENV) {
+  const schema = nodeEnv === 'production' ? productionServerEnvSchema : serverEnvSchema
+  return schema.parse(input)
+}
+
+function requireHttpsUrl(ctx: z.RefinementCtx, value: string, key: string) {
+  if (new URL(value).protocol !== 'https:') {
+    ctx.addIssue({
+      code: 'custom',
+      message: `${key} must use HTTPS in production.`,
+      path: [key],
+    })
+  }
+}

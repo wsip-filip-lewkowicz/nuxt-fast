@@ -14,6 +14,7 @@ describe('parseCliArgs', () => {
     ])
 
     assert.equal(parsed.options.appName, 'Client Portal')
+    assert.equal(parsed.options.billingProvider, 'stripe')
     assert.equal(parsed.options.paymentModel, 'one-time')
     assert.equal(parsed.options.teamMode, true)
     assert.equal(parsed.options.posthog, false)
@@ -26,6 +27,8 @@ describe('parseCliArgs', () => {
       'Launch Kit',
       '--payment-model',
       'subscription',
+      '--billing',
+      'none',
       '--target-dir',
       './apps/launch-kit',
       '--solo',
@@ -37,6 +40,7 @@ describe('parseCliArgs', () => {
     assert.equal(parsed.yes, true)
     assert.equal(parsed.options.appName, 'Launch Kit')
     assert.equal(parsed.options.targetDir, './apps/launch-kit')
+    assert.equal(parsed.options.billingProvider, 'none')
     assert.equal(parsed.options.paymentModel, 'subscription')
     assert.equal(parsed.options.teamMode, false)
     assert.equal(parsed.options.installDependencies, false)
@@ -46,6 +50,12 @@ describe('parseCliArgs', () => {
   it('parses target directory aliases', () => {
     assert.equal(parseCliArgs(['--target-dir', 'custom']).options.targetDir, 'custom')
     assert.equal(parseCliArgs(['--dir', 'custom']).options.targetDir, 'custom')
+  })
+
+  it('parses billing provider shortcuts', () => {
+    assert.equal(parseCliArgs(['--stripe']).options.billingProvider, 'stripe')
+    assert.equal(parseCliArgs(['--no-stripe']).options.billingProvider, 'none')
+    assert.equal(parseCliArgs(['--no-billing']).options.billingProvider, 'none')
   })
 
   it('rejects unknown flags and missing values', () => {

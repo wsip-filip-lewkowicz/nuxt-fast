@@ -1,7 +1,9 @@
 export const paymentModels = ['subscription', 'one-time']
+export const billingProviders = ['stripe', 'none']
 
 export const defaultOptions = {
   appName: 'my-nuxt-fast-app',
+  billingProvider: 'stripe',
   paymentModel: 'subscription',
   teamMode: false,
   posthog: true,
@@ -14,6 +16,10 @@ export function normalizeOptions(input = {}) {
   const options = {
     ...defaultOptions,
     ...input,
+  }
+
+  if (!billingProviders.includes(options.billingProvider)) {
+    throw new Error(`Unsupported billing provider: ${options.billingProvider}`)
   }
 
   if (!paymentModels.includes(options.paymentModel)) {

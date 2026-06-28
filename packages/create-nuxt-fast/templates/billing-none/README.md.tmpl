@@ -1,0 +1,244 @@
+# {{appName}}
+
+Generated with Nuxt Fast.
+
+## Stack
+
+- Nuxt 4 on Vercel
+- Tailwind CSS 4 and Nuxt UI
+- Neon Postgres with Drizzle
+- Better Auth with workspace-backed accounts
+- Resend with Maizzle email templates
+{{analyticsSection}}{{sentrySection}}
+## Product Model
+
+This app uses {{teamModeLabel}}. Product data is owned by a workspace, including solo accounts.
+
+{{teamSetup}}
+
+Billing was skipped during scaffolding. Add Stripe later only if this project needs paid access, checkout, webhooks, or entitlements.
+
+## Local Setup
+
+Install dependencies if the generator did not already do it:
+
+```sh
+pnpm install
+```
+
+Commit the generated `pnpm-lock.yaml` before relying on GitHub Actions or Vercel. Both use frozen-lockfile installs so dependency resolution stays reproducible after the first local install.
+
+Create a local smoke-test environment file:
+
+```sh
+cp .env.local.example .env
+pnpm env:check
+pnpm dev
+```
+
+The dummy database URL is not a real Neon database, so this file is only enough for local compile/build smoke. Auth and dashboard data need real provider values. `pnpm db:check` fails fast until you replace `DATABASE_URL`.
+
+## First 15 Minutes
+
+There are two useful paths after generation:
+
+1. Smoke-test the UI shell and build pipeline:
+
+```sh
+pnpm install
+cp .env.local.example .env
+pnpm env:check
+pnpm dev
+```
+
+2. Test the real auth, workspace, project, and email flow:
+
+```sh
+cp .env.example .env
+openssl rand -base64 32
+pnpm env:check
+pnpm db:generate
+pnpm db:migrations:check
+pnpm db:check
+pnpm db:migrate
+pnpm email:build
+pnpm dev
+```
+
+Before running the second path, replace the values in `.env` with a real Neon Postgres URL, Better Auth secret, Resend key, and verified sender address.
+
+When you are ready to connect real providers, use `.env.example` as the production/provider-backed template. It intentionally uses `https://your-domain.com` for auth and public app URLs; replace those with the exact production domain you put in Vercel.
+
+Generate a Better Auth secret:
+
+```sh
+openssl rand -base64 32
+```
+
+Set at least these values in `.env`:
+
+- `DATABASE_URL`: Neon pooled or direct Postgres connection string.
+- `BETTER_AUTH_SECRET`: the 32+ character secret generated above.
+- `BETTER_AUTH_URL`: app origin; use `http://localhost:3000` locally and `https://your-domain.com` in production.
+- `AUTH_TRUSTED_ORIGIN`: same app origin; invite links and Better Auth trusted origins depend on it.
+- `RESEND_API_KEY`: Resend API key.
+- `EMAIL_FROM`: verified sender address.
+
+Check the environment shape before starting the app:
+
+```sh
+pnpm env:check
+```
+
+Before deploying, verify the production security profile:
+
+```sh
+NODE_ENV=production pnpm env:check
+```
+
+Production auth origins must use HTTPS and `BETTER_AUTH_SECRET` must not be the dummy local smoke-test value. Better Auth secure cookies are enabled automatically when `NODE_ENV=production`.
+
+## Database And Auth
+
+Drizzle owns the database schema in `server/db/schema.ts`. Better Auth uses the Drizzle adapter with the organization plugin, so workspaces are implemented by Better Auth organizations. The server runtime uses the Neon WebSocket driver in `server/db/client.ts` because signup and workspace setup need transaction support.
+
+Useful database commands:
+
+```sh
+pnpm db:check
+pnpm db:generate
+pnpm db:migrations:check
+pnpm db:migrate
+```
+
+`pnpm db:check` validates the required env vars and runs `select 1` against `DATABASE_URL`. It refuses the local `example.com` placeholder before opening a network connection. Run it before migrations when switching Neon branches or changing Vercel env vars.
+
+## Project API
+
+The example Project domain is wired through `server/api/projects`. Both list and create routes require:
+
+- a valid Better Auth session,
+- workspace membership.
+
+Use this as the pattern for your first product feature.
+
+## Health Checks
+
+The app exposes two operational endpoints:
+
+- `/api/health`: cheap liveness check with no external dependencies.
+- `/api/ready`: readiness check that runs `select 1` against `DATABASE_URL`.
+
+## Security Baseline
+
+`nuxt.config.ts` sets conservative security headers for all routes:
+
+- `X-Frame-Options`
+- `X-Content-Type-Options`
+- `Referrer-Policy`
+- `Permissions-Policy`
+
+Costly API routes also use a small in-memory rate limiter:
+
+- `/api/projects`
+
+For high traffic or multi-region production deployments, replace `server/security/rate-limit.ts` with Redis, Upstash, or another shared store so limits are enforced across instances.
+
+## Auth And Onboarding
+
+The generated app includes:
+
+- `/sign-up`
+- `/sign-in`
+- `/app`
+- `/app/settings`
+
+Better Auth creates the user session, and the server creates a personal workspace after signup. `/api/me` returns the active workspace and session used by the dashboard.
+
+Authenticated product screens use `app/layouts/app.vue`. `/app/settings` shows the active workspace and current role. Add product navigation there when your app grows beyond the generated Project example.
+
+## Email
+
+Resend sends transactional emails from `server/email/resend.ts`. Maizzle source templates live in `emails/source`.
+
+After editing an email template:
+
+```sh
+pnpm email:build
+pnpm test
+```
+
+Generated HTML modules are written to `server/emails/generated`.
+
+## Observability
+
+{{observabilitySetup}}
+
+## Vercel Deploy Checklist
+
+1. Create a Vercel project from this repository.
+2. Add the same env vars from `.env.example` to Vercel.
+3. Set `BETTER_AUTH_URL` and `AUTH_TRUSTED_ORIGIN` to your production URL.
+4. Set `NUXT_PUBLIC_APP_URL` to your production URL.
+5. Run migrations against the production Neon database.
+6. Deploy.
+
+Recommended production commands:
+
+```sh
+pnpm check
+pnpm db:migrate
+```
+
+The generated `vercel.json` pins the framework and commands:
+
+- install: `pnpm install --frozen-lockfile`
+- build: `pnpm build`
+- dev: `pnpm dev`
+
+Because install uses `--frozen-lockfile`, Vercel deploys and GitHub Actions expect `pnpm-lock.yaml` to be committed.
+
+Keep production secrets in Vercel Project Settings, not in `vercel.json`.
+
+## CI And Build Smoke
+
+GitHub Actions runs on pull requests and on pushes to the `prd` branch:
+
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build:ci
+```
+
+`pnpm build:ci` injects dummy server-only env vars so Nuxt can compile routes that validate env at module load time. It does not check real Neon, Resend, PostHog, or Sentry credentials.
+
+Use these checks for real infrastructure:
+
+```sh
+pnpm env:check
+pnpm db:check
+```
+
+## Quality Gate
+
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build:ci
+pnpm check
+```
+
+Staged linting is available through:
+
+```sh
+pnpm lint:staged
+```
+
+Generated tests cover the first domain seams:
+
+- project input validation,
+- environment schema validation,
+- rate-limit bucket behavior,
+- transactional email token filling.

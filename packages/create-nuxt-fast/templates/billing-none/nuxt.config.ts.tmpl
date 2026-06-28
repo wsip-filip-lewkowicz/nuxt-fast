@@ -1,0 +1,40 @@
+{{sentryConfigPrelude}}export default defineNuxtConfig({
+  compatibilityDate: '2025-07-15',
+  css: ['~/assets/css/main.css'],
+  devtools: { enabled: true },
+  modules: [{{nuxtModules}}],
+  ui: {
+    colorMode: false,
+  },
+  routeRules: {
+    '/**': {
+      headers: {
+        'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+      },
+    },
+  },
+  vite: {
+    optimizeDeps: {
+      include: [
+        'better-auth/client/plugins',
+        'better-auth/vue',
+        'zod',
+      ],
+    },
+  },
+  runtimeConfig: {
+    authTrustedOrigin: '',
+    databaseUrl: '',
+    betterAuthSecret: '',
+    resendApiKey: '',
+    emailFrom: '',
+    public: {
+      appName: '{{appName}}',
+      appUrl: '',
+      sentryDsn: '',
+    },
+  },
+{{sentryNuxtConfig}}})

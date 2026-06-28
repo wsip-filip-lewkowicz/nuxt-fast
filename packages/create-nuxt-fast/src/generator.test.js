@@ -288,6 +288,81 @@ describe('generateProject', () => {
     }
   })
 
+  it('generates a billing-free project when Stripe is disabled', async () => {
+    const cwd = process.cwd()
+    const tempDir = await mkdtemp(join(tmpdir(), 'nuxt-fast-'))
+
+    try {
+      process.chdir(tempDir)
+
+      await generateProject({
+        appName: 'Internal Tool',
+        billingProvider: 'none',
+        installDependencies: false,
+        initializeGit: false,
+        posthog: true,
+        sentry: true,
+      })
+
+      const projectDir = join(tempDir, 'internal-tool')
+      const packageJson = JSON.parse(await readFile(join(projectDir, 'package.json'), 'utf8'))
+      const nuxtConfig = await readFile(join(projectDir, 'nuxt.config.ts'), 'utf8')
+      const envExample = await readFile(join(projectDir, '.env.example'), 'utf8')
+      const localEnvExample = await readFile(join(projectDir, '.env.local.example'), 'utf8')
+      const envSchema = await readFile(join(projectDir, 'server/config/schema.ts'), 'utf8')
+      const envTest = await readFile(join(projectDir, 'server/config/env.test.ts'), 'utf8')
+      const ciEnvScript = await readFile(join(projectDir, 'scripts/with-ci-env.mjs'), 'utf8')
+      const dbSchema = await readFile(join(projectDir, 'server/db/schema.ts'), 'utf8')
+      const guards = await readFile(join(projectDir, 'server/auth/guards.ts'), 'utf8')
+      const meRoute = await readFile(join(projectDir, 'server/api/me.get.ts'), 'utf8')
+      const projectListRoute = await readFile(join(projectDir, 'server/api/projects/index.get.ts'), 'utf8')
+      const projectCreateRoute = await readFile(join(projectDir, 'server/api/projects/index.post.ts'), 'utf8')
+      const appLayout = await readFile(join(projectDir, 'app/layouts/app.vue'), 'utf8')
+      const appIndexPage = await readFile(join(projectDir, 'app/pages/app/index.vue'), 'utf8')
+      const settingsPage = await readFile(join(projectDir, 'app/pages/app/settings.vue'), 'utf8')
+      const signInPage = await readFile(join(projectDir, 'app/pages/sign-in.vue'), 'utf8')
+      const readme = await readFile(join(projectDir, 'README.md'), 'utf8')
+
+      assert.equal(packageJson.dependencies.stripe, undefined)
+      assert.equal(packageJson.dependencies['@sentry/nuxt'].startsWith('^10.'), true)
+      assert.equal(packageJson.dependencies['posthog-node'].startsWith('^5.'), true)
+      assert.doesNotMatch(nuxtConfig, /stripe/)
+      assert.doesNotMatch(envExample, /STRIPE/)
+      assert.doesNotMatch(localEnvExample, /STRIPE/)
+      assert.doesNotMatch(envSchema, /STRIPE/)
+      assert.doesNotMatch(envTest, /STRIPE/)
+      assert.doesNotMatch(ciEnvScript, /STRIPE/)
+      assert.doesNotMatch(dbSchema, /stripeCustomerId/)
+      assert.doesNotMatch(dbSchema, /export const entitlement/)
+      assert.doesNotMatch(dbSchema, /export const stripeWebhookEvent/)
+      assert.doesNotMatch(guards, /requireActiveEntitlement/)
+      assert.doesNotMatch(guards, /requireBillingManager/)
+      assert.doesNotMatch(meRoute, /getEntitlement/)
+      assert.doesNotMatch(projectListRoute, /requireActiveEntitlement/)
+      assert.doesNotMatch(projectCreateRoute, /requireActiveEntitlement/)
+      assert.doesNotMatch(appLayout, /\/pricing/)
+      assert.doesNotMatch(appIndexPage, /Upgrade required/)
+      assert.doesNotMatch(appIndexPage, /hasActiveEntitlement/)
+      assert.doesNotMatch(settingsPage, /Billing/)
+      assert.doesNotMatch(signInPage, /billing/)
+      assert.match(readme, /Billing was skipped during scaffolding/)
+      assert.match(readme, /\/api\/projects/)
+      assert.doesNotMatch(readme, /stripe listen/)
+      assert.doesNotMatch(readme, /STRIPE_/)
+      assert.doesNotMatch(readme, /active workspace entitlement/)
+
+      await assert.rejects(readFile(join(projectDir, 'app/composables/useCheckout.ts'), 'utf8'))
+      await assert.rejects(readFile(join(projectDir, 'app/pages/pricing.vue'), 'utf8'))
+      await assert.rejects(readFile(join(projectDir, 'server/api/billing/checkout.post.ts'), 'utf8'))
+      await assert.rejects(readFile(join(projectDir, 'server/api/stripe/webhook.post.ts'), 'utf8'))
+      await assert.rejects(readFile(join(projectDir, 'server/billing/payment-model.ts'), 'utf8'))
+    }
+    finally {
+      process.chdir(cwd)
+      await rm(tempDir, { force: true, recursive: true })
+    }
+  })
+
   it('generates subscription checkout mode for subscription projects', async () => {
     const cwd = process.cwd()
     const tempDir = await mkdtemp(join(tmpdir(), 'nuxt-fast-'))

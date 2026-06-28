@@ -10,6 +10,7 @@ The source repo is a small pnpm workspace:
 
 - `packages/create-nuxt-fast/src`: CLI, option normalization, generator logic, and Node test suite.
 - `packages/create-nuxt-fast/templates/base`: shared generated app template.
+- `packages/create-nuxt-fast/templates/billing-none`: overlay that removes Stripe billing, pricing, webhook, and entitlement surfaces.
 - `packages/create-nuxt-fast/templates/payment-one-time`: one-time Stripe payment overlay.
 - `packages/create-nuxt-fast/templates/payment-subscription`: subscription Stripe overlay.
 - `packages/create-nuxt-fast/templates/team`: team workspace UI/auth overlay.
@@ -45,10 +46,11 @@ Preserve these project decisions unless the user explicitly asks to reopen them:
 - Vercel runtime and Neon Postgres.
 - Drizzle as the only database layer.
 - Better Auth organization plugin implements workspaces.
-- Workspaces own product data, memberships, roles, and billing.
+- Workspaces own product data, memberships, roles, and billing when billing is enabled.
 - Solo mode still creates a personal workspace; it does not expose team UI.
 - Team mode overlays member invitation and role-facing UI.
-- Stripe supports either subscription or one-time payment per generated project, selected during scaffolding.
+- Billing support is selected during scaffolding. `stripe` adds checkout, pricing, entitlements, and webhook handling; `none` generates a normal app without paid access gates.
+- Stripe supports either subscription or one-time payment per generated project.
 - Resend sends transactional email; Maizzle owns source email templates.
 - PostHog and Sentry are optional overlays.
 - Queues, realtime, provider automation, Prisma, platform admin, and Better Auth admin plugin are outside the core MVP.
@@ -87,10 +89,11 @@ When changing behavior:
 Overlay order in `src/generator.js` is important:
 
 1. `base`
-2. selected payment overlay
+2. `payment-*` when `billingProvider` is `stripe`, otherwise `billing-none`
 3. `team` if enabled
 4. `posthog` if enabled
 5. `sentry` if enabled
+6. no-billing cleanup when `billingProvider` is `none`
 
 Overlays overwrite files with the same target path. When changing a base file that has an overlay replacement, inspect the overlay too.
 
@@ -103,9 +106,10 @@ Important generated behavior:
 - New users get a personal workspace.
 - Workspace creation is idempotent and transaction-backed.
 - `/api/me` recovers users who somehow have a session but no workspace membership.
-- Billing manager actions require owner or admin role.
-- Product creation/listing requires workspace membership and active entitlement.
-- Stripe webhook events are recorded as an idempotency ledger before business logic runs.
+- With Stripe enabled, billing manager actions require owner or admin role.
+- With Stripe enabled, product creation/listing requires workspace membership and active entitlement.
+- With billing disabled, product creation/listing requires workspace membership only.
+- With Stripe enabled, webhook events are recorded as an idempotency ledger before business logic runs.
 - Duplicate completed Stripe events must not grant duplicate entitlements.
 
 The runtime database client uses Neon WebSocket support (`drizzle-orm/neon-serverless`) because workspace setup and auth flows need transaction support. Do not switch back to `neon-http` unless transaction behavior is redesigned and verified.

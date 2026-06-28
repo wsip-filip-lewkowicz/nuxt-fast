@@ -15,4 +15,8 @@ describe('normalizeOptions', () => {
   it('rejects unsupported payment models', () => {
     assert.throws(() => normalizeOptions({ paymentModel: 'donation' }), /Unsupported payment model/)
   })
+
+  it('rejects unsupported billing providers', () => {
+    assert.throws(() => normalizeOptions({ billingProvider: 'lemonsqueezy' }), /Unsupported billing provider/)
+  })
 })

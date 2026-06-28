@@ -1,0 +1,59 @@
+import type { H3Event } from 'h3'
+import { and, eq } from 'drizzle-orm'
+import { auth } from '.'
+import { db } from '../db/client'
+import { member } from '../db/schema'
+
+export async function requireSession(event: H3Event) {
+  const session = await auth.api.getSession({
+    headers: toRequestHeaders(event),
+  })
+
+  if (!session) {
+    throw createError({
+      statusCode: 401,
+      statusMessage: 'Authentication required',
+    })
+  }
+
+  return session
+}
+
+export async function requireWorkspaceMembership(event: H3Event, organizationId: string) {
+  const session = await requireSession(event)
+  const [membership] = await db
+    .select({
+      role: member.role,
+    })
+    .from(member)
+    .where(and(
+      eq(member.organizationId, organizationId),
+      eq(member.userId, session.user.id),
+    ))
+    .limit(1)
+
+  if (!membership) {
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'Workspace access required',
+    })
+  }
+
+  return {
+    membership,
+    session,
+  }
+}
+
+function toRequestHeaders(event: H3Event) {
+  const headers = new Headers()
+  const eventHeaders = getHeaders(event)
+
+  for (const [key, value] of Object.entries(eventHeaders)) {
+    if (value) {
+      headers.set(key, value)
+    }
+  }
+
+  return headers
+}
