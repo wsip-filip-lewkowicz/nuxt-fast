@@ -26,10 +26,10 @@ Direct package script:
 pnpm --filter create-nuxt-fast start --name launch-kit --one-time --solo --target-dir ./apps/launch-kit --no-posthog --yes
 ```
 
-After private publishing to GitHub Packages, the package is intended to be used as:
+After this repository is pushed to public GitHub, the package is intended to be used as:
 
 ```sh
-pnpm dlx @wsip-filip-lewkowicz/create-nuxt-fast
+pnpm dlx github:wsip-filip-lewkowicz/nuxt-fast
 ```
 
 First local run in a generated app:
@@ -66,4 +66,4 @@ From the repository root:
 pnpm release:check
 ```
 
-The release channel is private GitHub Packages publishing; see `docs/private-distribution.md`.
+The release channel is public GitHub source install; see `docs/release-checklist.md`.

@@ -42,15 +42,19 @@ pnpm --filter create-nuxt-fast start --name launch-kit --one-time --solo --targe
 pnpm --filter create-nuxt-fast start "Internal Tool" --no-billing --solo --no-posthog --yes
 ```
 
-## Private Package Usage
+## GitHub Source Usage
 
-The CLI package is configured as a private GitHub Packages package:
+After this repository is pushed to public GitHub, the CLI can be run directly from GitHub without publishing to a package registry:
 
 ```sh
-pnpm dlx @wsip-filip-lewkowicz/create-nuxt-fast
+pnpm dlx github:wsip-filip-lewkowicz/nuxt-fast
 ```
 
-Configure `~/.npmrc` and `GITHUB_PACKAGES_TOKEN` before using it from another machine. See [docs/private-distribution.md](docs/private-distribution.md).
+Use a tag for a stable version:
+
+```sh
+pnpm dlx github:wsip-filip-lewkowicz/nuxt-fast#v0.1.0
+```
 
 ## Local Playground
 
@@ -114,6 +118,6 @@ Before publishing the CLI package, run:
 pnpm release:check
 ```
 
-See [docs/release-checklist.md](docs/release-checklist.md) and [docs/private-distribution.md](docs/private-distribution.md) for the full release checklist and private package setup.
+See [docs/release-checklist.md](docs/release-checklist.md) for the full release checklist.
 
 Versioning follows Semantic Versioning. See [CHANGELOG.md](CHANGELOG.md) for release notes.

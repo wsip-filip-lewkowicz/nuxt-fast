@@ -160,7 +160,7 @@ Do not require real Neon, Stripe, Resend, PostHog, or Sentry credentials for nor
 
 ## Release Boundary
 
-The package is `@wsip-filip-lewkowicz/create-nuxt-fast` and is intended for private GitHub Packages distribution.
+The repo is intended for public GitHub source installation via `pnpm dlx github:wsip-filip-lewkowicz/nuxt-fast`.
 
 The tarball should include only:
 
@@ -173,7 +173,7 @@ The tarball should include only:
 
 Check this with `pnpm pack:check`.
 
-The release path is manual `pnpm publish` from `packages/create-nuxt-fast` after `pnpm release:check` passes, GitHub Packages auth is configured, and the scope is confirmed. Do not switch back to public npm publishing unless the user explicitly asks.
+The release path is a manual git tag after `pnpm release:check` passes. Do not reintroduce GitHub Packages or npm publishing unless the user explicitly asks.
 
 ## Code Style
 

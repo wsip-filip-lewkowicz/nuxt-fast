@@ -1,5 +1,5 @@
 {
-  "name": "@wsip-filip-lewkowicz/create-nuxt-fast",
+  "name": "create-nuxt-fast",
   "version": "0.1.0",
   "description": "Opinionated Nuxt starter generator for indie software products.",
   "type": "module",
@@ -14,12 +14,8 @@
   "bin": {
     "create-nuxt-fast": "./bin/create-nuxt-fast.js"
   },
-  "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
-  },
   "scripts": {
     "prepack": "node --test",
-    "prepublishOnly": "node ../../scripts/guard-private-publish.mjs",
     "start": "node ./bin/create-nuxt-fast.js",
     "test": "node --test"
   },

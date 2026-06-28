@@ -1,9 +1,13 @@
 {
   "name": "nuxt-fast-workspace",
+  "version": "0.1.0",
   "type": "module",
   "license": "MIT",
   "private": true,
   "packageManager": "pnpm@11.7.0",
+  "bin": {
+    "create-nuxt-fast": "./packages/create-nuxt-fast/bin/create-nuxt-fast.js"
+  },
   "scripts": {
     "create": "node ./scripts/run-create-from-cwd.mjs",
     "npm:name-check": "node ./scripts/check-npm-name.mjs",
@@ -12,10 +16,14 @@
     "playground:create": "node ./scripts/create-playground.mjs",
     "playground:dev": "pnpm --dir .playground --ignore-workspace dev",
     "playground:install": "pnpm --dir .playground --ignore-workspace install --ignore-scripts && pnpm --dir .playground --ignore-workspace exec nuxt prepare",
-    "release:check": "pnpm test && pnpm pack:check && pnpm smoke:packed && pnpm smoke:generated",
+    "release:check": "pnpm test && pnpm pack:check && pnpm smoke:packed && pnpm smoke:source && pnpm smoke:generated",
     "scaffold": "node ./scripts/run-create-from-cwd.mjs",
     "smoke:generated": "node ./scripts/smoke-generated.mjs",
     "smoke:packed": "node ./scripts/smoke-packed-cli.mjs",
+    "smoke:source": "node ./scripts/smoke-source-cli.mjs",
     "test": "pnpm --filter create-nuxt-fast test"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.6.0"
   }
 }

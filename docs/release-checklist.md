@@ -1,6 +1,6 @@
 # Release Checklist
 
-Use this checklist before publishing `@wsip-filip-lewkowicz/create-nuxt-fast` as a private GitHub Packages package.
+Use this checklist before tagging a public GitHub source-install release.
 
 ## Automated Gates
 
@@ -13,51 +13,59 @@ pnpm release:check
 `pnpm release:check` runs:
 
 ```sh
-pnpm test && pnpm pack:check && pnpm smoke:packed && pnpm smoke:generated
+pnpm test && pnpm pack:check && pnpm smoke:packed && pnpm smoke:source && pnpm smoke:generated
 ```
 
 `pnpm smoke:generated` creates a full team subscription app with PostHog and Sentry overlays in a temporary directory, verifies expected safety failures, then runs install, Nuxt prepare, lint, typecheck, tests, and the CI build smoke.
 
-`pnpm smoke:packed` packs `create-nuxt-fast` into a local `.tgz`, runs it through `pnpm dlx`, and verifies that the published artifact can generate a selected app variant from the files included in the tarball.
+`pnpm smoke:packed` packs `packages/create-nuxt-fast` into a local `.tgz`, runs it through `pnpm dlx`, and verifies that the package artifact can generate a selected app variant from the files included in the tarball.
+
+`pnpm smoke:source` packs the repository root into a local `.tgz`, runs it through `pnpm dlx`, and verifies the GitHub source-install path used by `pnpm dlx github:wsip-filip-lewkowicz/nuxt-fast`.
 
 ## Owner Decisions
 
 Do not publish until these decisions are explicit:
 
-- the GitHub owner scope is correct for `@wsip-filip-lewkowicz/create-nuxt-fast`,
-- the private repository is connected to the GitHub package,
-- the publishing token has `write:packages`,
-- install tokens on your other machines have `read:packages`.
+- the public GitHub repository owner/name is final,
+- the source install command is final,
+- the first release tag is selected.
 
-If your GitHub username or organization is not `filip`, change the package scope in `packages/create-nuxt-fast/package.json`, `.npmrc.example`, and docs before the first publish.
+The intended source install command is:
+
+```sh
+pnpm dlx github:wsip-filip-lewkowicz/nuxt-fast
+```
 
 ## Versioning
 
-Nuxt Fast follows Semantic Versioning. The first publishable baseline is `@wsip-filip-lewkowicz/create-nuxt-fast@0.1.0`; update `CHANGELOG.md` before every release.
+Nuxt Fast follows Semantic Versioning. The first taggable baseline is `v0.1.0`; update `CHANGELOG.md` before every release.
 
 ## Release Channel
 
-The release channel is manual private GitHub Packages publishing from the package directory.
+The release channel is public GitHub source install, not a package registry.
 
-After GitHub owner scope and token access are confirmed:
+After the repository is public and checks pass:
 
 1. Run the automated gates from this checklist.
-2. Inspect the tarball with `pnpm pack:check`.
-3. Confirm the packed CLI smoke passed with `pnpm smoke:packed`.
-4. Publish with:
+2. Confirm `pnpm smoke:source` passes.
+3. Tag and push:
 
 ```sh
-cd packages/create-nuxt-fast
-pnpm publish
+git tag v0.1.0
+git push origin v0.1.0
 ```
 
-The package `prepublishOnly` guard refuses to publish unless the active registry is `https://npm.pkg.github.com`.
+Users can then pin the tag:
 
-Do not add release automation until the manual path has shipped at least one successful private version.
+```sh
+pnpm dlx github:wsip-filip-lewkowicz/nuxt-fast#v0.1.0
+```
+
+Do not add release automation until the manual tag path has shipped at least one successful version.
 
 ## Package Boundary
 
-The package tarball should include only:
+The package tarball under `packages/create-nuxt-fast` should include only:
 
 - `bin/create-nuxt-fast.js`,
 - runtime files under `src`,
