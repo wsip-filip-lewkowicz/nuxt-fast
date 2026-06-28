@@ -14,6 +14,12 @@ pnpm run create "Client Portal" --team --subscription --yes
 
 Without `--yes`, the CLI uses terminal select/confirm prompts for choices like billing support, payment model, workspace mode, analytics, and error tracking.
 
+From another directory, point pnpm at the Nuxt Fast repository. Relative `--target-dir` values are resolved from the directory where you run the command:
+
+```sh
+pnpm --dir /Users/filip/Work/front-end/nuxt-fast run create "My App" --target-dir ./my-app --no-install --no-git
+```
+
 Direct package script:
 
 ```sh

@@ -173,6 +173,10 @@ export function parseCliArgs(argv) {
       continue
     }
 
+    if (arg === '--') {
+      continue
+    }
+
     if (arg === '--name') {
       options.appName = readFlagValue(argv, index, arg)
       index += 1

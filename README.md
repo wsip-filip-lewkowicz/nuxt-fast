@@ -28,6 +28,12 @@ Non-interactive mode:
 pnpm run create "Client Portal" --team --one-time --yes
 ```
 
+From another directory, point pnpm at this repository. Relative `--target-dir` values are resolved from the directory where you run the command:
+
+```sh
+pnpm --dir /Users/filip/Work/front-end/nuxt-fast run create "My App" --target-dir ./my-app --no-install --no-git
+```
+
 Direct CLI examples:
 
 ```sh

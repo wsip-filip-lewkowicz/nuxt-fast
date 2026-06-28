@@ -5,7 +5,7 @@
   "private": true,
   "packageManager": "pnpm@11.7.0",
   "scripts": {
-    "create": "pnpm --filter create-nuxt-fast start",
+    "create": "node ./scripts/run-create-from-cwd.mjs",
     "npm:name-check": "node ./scripts/check-npm-name.mjs",
     "pack:check": "pnpm --dir packages/create-nuxt-fast pack --dry-run",
     "playground:ask": "node ./scripts/create-playground.mjs --interactive",
@@ -13,7 +13,7 @@
     "playground:dev": "pnpm --dir .playground --ignore-workspace dev",
     "playground:install": "pnpm --dir .playground --ignore-workspace install --ignore-scripts && pnpm --dir .playground --ignore-workspace exec nuxt prepare",
     "release:check": "pnpm test && pnpm pack:check && pnpm smoke:packed && pnpm smoke:generated",
-    "scaffold": "pnpm --filter create-nuxt-fast start",
+    "scaffold": "node ./scripts/run-create-from-cwd.mjs",
     "smoke:generated": "node ./scripts/smoke-generated.mjs",
     "smoke:packed": "node ./scripts/smoke-packed-cli.mjs",
     "test": "pnpm --filter create-nuxt-fast test"

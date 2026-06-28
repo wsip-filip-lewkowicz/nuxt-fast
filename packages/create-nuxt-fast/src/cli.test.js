@@ -52,6 +52,13 @@ describe('parseCliArgs', () => {
     assert.equal(parseCliArgs(['--dir', 'custom']).options.targetDir, 'custom')
   })
 
+  it('ignores argument separators forwarded by package managers', () => {
+    const parsed = parseCliArgs(['--', 'Client Portal', '--no-install'])
+
+    assert.equal(parsed.options.appName, 'Client Portal')
+    assert.equal(parsed.options.installDependencies, false)
+  })
+
   it('parses billing provider shortcuts', () => {
     assert.equal(parseCliArgs(['--stripe']).options.billingProvider, 'stripe')
     assert.equal(parseCliArgs(['--no-stripe']).options.billingProvider, 'none')
