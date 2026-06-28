@@ -41,7 +41,7 @@ pnpm --filter create-nuxt-fast start "Internal Tool" --no-billing --solo --no-po
 The CLI package is configured as a private GitHub Packages package:
 
 ```sh
-pnpm dlx @filip1139/create-nuxt-fast
+pnpm dlx @wsip-filip-lewkowicz/create-nuxt-fast
 ```
 
 Configure `~/.npmrc` and `GITHUB_PACKAGES_TOKEN` before using it from another machine. See [docs/private-distribution.md](docs/private-distribution.md).

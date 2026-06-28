@@ -2,9 +2,9 @@
 
 Nuxt Fast is configured for private GitHub Packages distribution.
 
-The package name is `@filip1139/create-nuxt-fast` and `publishConfig.registry` points to `https://npm.pkg.github.com`, so `pnpm publish` does not target the public npm registry by default.
+The package name is `@wsip-filip-lewkowicz/create-nuxt-fast` and `publishConfig.registry` points to `https://npm.pkg.github.com`, so `pnpm publish` does not target the public npm registry by default.
 
-If your GitHub username or organization is not `filip1139`, change the package scope in:
+If your GitHub username or organization is not `wsip-filip-lewkowicz`, change the package scope in:
 
 - `packages/create-nuxt-fast/package.json`,
 - `.npmrc.example`,
@@ -28,7 +28,7 @@ Add the registry mapping to your user npm config, not to a committed repo file:
 
 ```sh
 cat >> ~/.npmrc <<'EOF'
-@filip1139:registry=https://npm.pkg.github.com
+@wsip-filip-lewkowicz:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}
 EOF
 ```
@@ -57,14 +57,14 @@ The package has a `prepublishOnly` guard that refuses to publish if the active r
 After configuring `~/.npmrc` and `GITHUB_PACKAGES_TOKEN` on that machine:
 
 ```sh
-pnpm dlx @filip1139/create-nuxt-fast
+pnpm dlx @wsip-filip-lewkowicz/create-nuxt-fast
 ```
 
 Examples:
 
 ```sh
-pnpm dlx @filip1139/create-nuxt-fast "Client Portal" --team --subscription
-pnpm dlx @filip1139/create-nuxt-fast "Internal Tool" --no-billing --solo --no-posthog --yes
+pnpm dlx @wsip-filip-lewkowicz/create-nuxt-fast "Client Portal" --team --subscription
+pnpm dlx @wsip-filip-lewkowicz/create-nuxt-fast "Internal Tool" --no-billing --solo --no-posthog --yes
 ```
 
 Only GitHub users or tokens with access to the private package can install it.

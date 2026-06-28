@@ -1,6 +1,6 @@
 # Release Checklist
 
-Use this checklist before publishing `@filip1139/create-nuxt-fast` as a private GitHub Packages package.
+Use this checklist before publishing `@wsip-filip-lewkowicz/create-nuxt-fast` as a private GitHub Packages package.
 
 ## Automated Gates
 
@@ -24,7 +24,7 @@ pnpm test && pnpm pack:check && pnpm smoke:packed && pnpm smoke:generated
 
 Do not publish until these decisions are explicit:
 
-- the GitHub owner scope is correct for `@filip1139/create-nuxt-fast`,
+- the GitHub owner scope is correct for `@wsip-filip-lewkowicz/create-nuxt-fast`,
 - the private repository is connected to the GitHub package,
 - the publishing token has `write:packages`,
 - install tokens on your other machines have `read:packages`.
@@ -33,7 +33,7 @@ If your GitHub username or organization is not `filip`, change the package scope
 
 ## Versioning
 
-Nuxt Fast follows Semantic Versioning. The first publishable baseline is `@filip1139/create-nuxt-fast@0.1.0`; update `CHANGELOG.md` before every release.
+Nuxt Fast follows Semantic Versioning. The first publishable baseline is `@wsip-filip-lewkowicz/create-nuxt-fast@0.1.0`; update `CHANGELOG.md` before every release.
 
 ## Release Channel
 
