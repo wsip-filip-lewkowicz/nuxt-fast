@@ -7,7 +7,7 @@ Generated apps include:
 - Nuxt 4, Nuxt UI, Tailwind CSS 4
 - Neon Postgres with Drizzle
 - Better Auth with personal or team workspace mode
-- Stripe subscription or one-time payment mode
+- Optional Stripe billing with subscription or one-time payment mode
 - Resend and Maizzle for transactional email
 - Vitest, Antfu ESLint, lint-staged, GitHub Actions
 - Optional PostHog and Sentry overlays
@@ -20,7 +20,7 @@ Interactive mode:
 pnpm run create
 ```
 
-Interactive mode uses terminal select/confirm prompts for choices like payment model, workspace mode, analytics, and error tracking. Use arrow keys to switch between subscription and one-time payment.
+Interactive mode uses terminal select/confirm prompts for choices like billing support, payment model, workspace mode, analytics, and error tracking.
 
 Non-interactive mode:
 
@@ -33,7 +33,18 @@ Direct CLI examples:
 ```sh
 pnpm --filter create-nuxt-fast start "Client Portal" --team --subscription
 pnpm --filter create-nuxt-fast start --name launch-kit --one-time --solo --target-dir ./apps/launch-kit --no-posthog --yes
+pnpm --filter create-nuxt-fast start "Internal Tool" --no-billing --solo --no-posthog --yes
 ```
+
+## Private Package Usage
+
+The CLI package is configured as a private GitHub Packages package:
+
+```sh
+pnpm dlx @filip/create-nuxt-fast
+```
+
+Configure `~/.npmrc` and `GITHUB_PACKAGES_TOKEN` before using it from another machine. See [docs/private-distribution.md](docs/private-distribution.md).
 
 ## Local Playground
 
@@ -47,7 +58,7 @@ pnpm playground:dev
 
 `pnpm playground:create` is fast and non-interactive. It creates the default full-stack playground: team workspaces, subscriptions, PostHog, and Sentry.
 
-Use the interactive playground command when you want to choose the payment model, team mode, analytics, and error tracking:
+Use the interactive playground command when you want to choose billing support, payment model, team mode, analytics, and error tracking:
 
 ```sh
 pnpm playground:ask
@@ -60,14 +71,15 @@ The playground commands use `--ignore-workspace` so pnpm installs and runs the g
 You can pass generator variant flags through the create script:
 
 ```sh
-pnpm playground:create --one-time --solo --no-posthog --no-sentry
+pnpm playground:create --no-billing --solo --no-posthog --no-sentry
 ```
 
 ## CLI Options
 
 - `--name <name>` sets the app name. Positional names are also supported.
 - `--target-dir <path>` or `--dir <path>` sets the output directory. It defaults to the app slug.
-- `--subscription` or `--one-time` selects the Stripe payment model.
+- `--billing stripe|none`, `--stripe`, `--no-stripe`, or `--no-billing` selects billing support.
+- `--subscription` or `--one-time` selects the Stripe payment model when Stripe billing is enabled.
 - `--team`, `--solo`, or `--no-team` selects workspace mode.
 - `--posthog` or `--no-posthog` toggles product analytics.
 - `--sentry` or `--no-sentry` toggles error tracking.
@@ -96,6 +108,6 @@ Before publishing the CLI package, run:
 pnpm release:check
 ```
 
-See [docs/release-checklist.md](docs/release-checklist.md) for the full release checklist and owner decisions.
+See [docs/release-checklist.md](docs/release-checklist.md) and [docs/private-distribution.md](docs/private-distribution.md) for the full release checklist and private package setup.
 
 Versioning follows Semantic Versioning. See [CHANGELOG.md](CHANGELOG.md) for release notes.

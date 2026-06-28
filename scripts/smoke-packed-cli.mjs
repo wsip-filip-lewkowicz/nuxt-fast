@@ -20,7 +20,8 @@ run('pnpm', [
   packDir,
 ], rootDir)
 
-const tarballPath = join(packDir, `${packageJson.name}-${packageJson.version}.tgz`)
+const tarballName = `${packageJson.name.replace(/^@/, '').replaceAll('/', '-')}-${packageJson.version}.tgz`
+const tarballPath = join(packDir, tarballName)
 assertFile(tarballPath)
 
 run('pnpm', [

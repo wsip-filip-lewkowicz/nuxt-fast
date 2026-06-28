@@ -160,7 +160,7 @@ Do not require real Neon, Stripe, Resend, PostHog, or Sentry credentials for nor
 
 ## Release Boundary
 
-The npm package is `create-nuxt-fast`.
+The package is `@filip/create-nuxt-fast` and is intended for private GitHub Packages distribution.
 
 The tarball should include only:
 
@@ -173,7 +173,7 @@ The tarball should include only:
 
 Check this with `pnpm pack:check`.
 
-The first release path is manual npm publish from `packages/create-nuxt-fast` after `pnpm release:check` passes and npm ownership is confirmed.
+The release path is manual `pnpm publish` from `packages/create-nuxt-fast` after `pnpm release:check` passes, GitHub Packages auth is configured, and the scope is confirmed. Do not switch back to public npm publishing unless the user explicitly asks.
 
 ## Code Style
 

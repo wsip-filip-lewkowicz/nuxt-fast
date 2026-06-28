@@ -1,6 +1,6 @@
 # Release Checklist
 
-Use this checklist before turning `create-nuxt-fast` into a public package.
+Use this checklist before publishing `@filip/create-nuxt-fast` as a private GitHub Packages package.
 
 ## Automated Gates
 
@@ -13,11 +13,7 @@ pnpm release:check
 `pnpm release:check` runs:
 
 ```sh
-pnpm test
-pnpm npm:name-check
-pnpm pack:check
-pnpm smoke:packed
-pnpm smoke:generated
+pnpm test && pnpm pack:check && pnpm smoke:packed && pnpm smoke:generated
 ```
 
 `pnpm smoke:generated` creates a full team subscription app with PostHog and Sentry overlays in a temporary directory, verifies expected safety failures, then runs install, Nuxt prepare, lint, typecheck, tests, and the CI build smoke.
@@ -28,21 +24,22 @@ pnpm smoke:generated
 
 Do not publish until these decisions are explicit:
 
-- the npm account used for release has publish rights for `create-nuxt-fast`.
+- the GitHub owner scope is correct for `@filip/create-nuxt-fast`,
+- the private repository is connected to the GitHub package,
+- the publishing token has `write:packages`,
+- install tokens on your other machines have `read:packages`.
 
-`create-nuxt-fast` is the candidate npm package name. `pnpm npm:name-check` must return that the name is available immediately before the first public publish; after a successful first publish, remove that check from the release gates.
-
-The public create command has been checked against the package name: `pnpm create nuxt-fast@latest` resolves to `create-nuxt-fast`.
+If your GitHub username or organization is not `filip`, change the package scope in `packages/create-nuxt-fast/package.json`, `.npmrc.example`, and docs before the first publish.
 
 ## Versioning
 
-Nuxt Fast follows Semantic Versioning. The first publishable baseline is `create-nuxt-fast@0.1.0`; update `CHANGELOG.md` before every release.
+Nuxt Fast follows Semantic Versioning. The first publishable baseline is `@filip/create-nuxt-fast@0.1.0`; update `CHANGELOG.md` before every release.
 
 ## Release Channel
 
-The initial release channel is manual npm publishing from the package directory.
+The release channel is manual private GitHub Packages publishing from the package directory.
 
-After npm ownership and the final package name are confirmed:
+After GitHub owner scope and token access are confirmed:
 
 1. Run the automated gates from this checklist.
 2. Inspect the tarball with `pnpm pack:check`.
@@ -54,7 +51,9 @@ cd packages/create-nuxt-fast
 pnpm publish
 ```
 
-Do not add release automation until the manual path has shipped at least one successful public version.
+The package `prepublishOnly` guard refuses to publish unless the active registry is `https://npm.pkg.github.com`.
+
+Do not add release automation until the manual path has shipped at least one successful private version.
 
 ## Package Boundary
 

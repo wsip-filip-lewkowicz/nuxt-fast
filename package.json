@@ -12,7 +12,7 @@
     "playground:create": "node ./scripts/create-playground.mjs",
     "playground:dev": "pnpm --dir .playground --ignore-workspace dev",
     "playground:install": "pnpm --dir .playground --ignore-workspace install --ignore-scripts && pnpm --dir .playground --ignore-workspace exec nuxt prepare",
-    "release:check": "pnpm test && pnpm npm:name-check && pnpm pack:check && pnpm smoke:packed && pnpm smoke:generated",
+    "release:check": "pnpm test && pnpm pack:check && pnpm smoke:packed && pnpm smoke:generated",
     "scaffold": "pnpm --filter create-nuxt-fast start",
     "smoke:generated": "node ./scripts/smoke-generated.mjs",
     "smoke:packed": "node ./scripts/smoke-packed-cli.mjs",
