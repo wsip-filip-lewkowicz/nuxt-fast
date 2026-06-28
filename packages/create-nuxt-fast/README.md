@@ -23,7 +23,7 @@ pnpm --filter create-nuxt-fast start --name launch-kit --one-time --solo --targe
 After private publishing to GitHub Packages, the package is intended to be used as:
 
 ```sh
-pnpm dlx @filip/create-nuxt-fast
+pnpm dlx @filip1139/create-nuxt-fast
 ```
 
 First local run in a generated app:
